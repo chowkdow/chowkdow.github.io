@@ -1,0 +1,174 @@
+.cloud-preview {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1rem 16px 4rem;
+}
+
+.cloud-preview__intro h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.6rem;
+}
+
+.cloud-preview__intro p {
+  margin: 0 0 2rem;
+  max-width: 62ch;
+  color: #555555;
+}
+
+.cloud-preview__layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.cloud-preview__controls {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1rem;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+}
+
+.cloud-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.cloud-control__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cloud-control output {
+  font-variant-numeric: tabular-nums;
+  color: #666666;
+}
+
+.cloud-control input {
+  width: 100%;
+  accent-color: #4f8fa3;
+}
+
+.cloud-preview__buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.cloud-preview button:not(.cloud-tile) {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #cfcfcf;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111111;
+  cursor: pointer;
+}
+
+.cloud-preview button:not(.cloud-tile):hover {
+  background: #f3f3f3;
+}
+
+.cloud-row {
+  margin-bottom: 2rem;
+}
+
+.cloud-row h2,
+.cloud-summary h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.cloud-row h2 span {
+  font-weight: 400;
+  color: #777777;
+  margin-left: 0.35rem;
+}
+
+.cloud-row__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.cloud-tile {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  overflow: hidden;
+  background: none;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.15s ease;
+}
+
+.cloud-tile:hover {
+  box-shadow: 0 0 0 2px #4f8fa3;
+}
+
+.cloud-tile.is-picked {
+  box-shadow: 0 0 0 3px #111111;
+}
+
+.cloud-tile:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 3px;
+}
+
+.cloud-tile__canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 280 / 120;
+}
+
+.cloud-tile__seed {
+  position: absolute;
+  left: 8px;
+  bottom: 6px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.cloud-summary {
+  padding: 1rem;
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+}
+
+.cloud-summary__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cloud-summary__head h2 {
+  margin: 0;
+}
+
+.cloud-summary pre {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .cloud-preview__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cloud-preview__controls {
+    position: static;
+  }
+}

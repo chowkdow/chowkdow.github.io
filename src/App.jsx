@@ -1,35 +1,21 @@
-import { useState } from 'react'
 import { Routes, Route } from 'react-router-dom'
-import Nav from './components/Nav.jsx'
-import Footer from './components/Footer.jsx'
-import IntroSplash from './components/IntroSplash.jsx'
-import Home from './pages/Home.jsx'
-import Project from './pages/Project.jsx'
-import About from './pages/About.jsx'
-import Contact from './pages/Contact.jsx'
-import IntroPreview from './pages/IntroPreview.jsx'
-import FramePreview from './pages/FramePreview.jsx'
-import { MascotColorProvider } from './mascotColorContext.jsx'
+import Header from './components/Header.jsx'
+import HeroScene from './components/HeroScene.jsx'
+import CloudPreview from './pages/CloudPreview.jsx'
+import LogoPreview from './pages/LogoPreview.jsx'
+// WillowStrip is kept but not rendered for now - swap it back in for the old hero scene
+// import WillowStrip from './components/WillowStrip.jsx'
 
 function App() {
-  const [showIntro, setShowIntro] = useState(true)
-
   return (
-    <MascotColorProvider>
-      {showIntro && <IntroSplash onDone={() => setShowIntro(false)} />}
-      <Nav />
-      <main className="container">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/work/:slug" element={<Project />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/preview/intro" element={<IntroPreview />} />
-          <Route path="/preview/frame" element={<FramePreview />} />
-        </Routes>
-      </main>
-      <Footer />
-    </MascotColorProvider>
+    <div>
+      <Header />
+      <Routes>
+        <Route path="/" element={<HeroScene />} />
+        <Route path="/preview/clouds" element={<CloudPreview />} />
+        <Route path="/preview/logo" element={<LogoPreview />} />
+      </Routes>
+    </div>
   )
 }
 
