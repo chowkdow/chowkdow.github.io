@@ -122,15 +122,15 @@ export default function LogoPreview() {
             </div>
             <div className="logo-card__bar">
               <div className="header">
-                <span className="header__name">
-                  <span className="header__logo logo-card__small">{o.logo}</span>
-                  Jennifer Yi
-                </span>
                 <nav className="header__nav">
+                  <span className="header__name">
+                    <span className="logo-card__small">{o.logo}</span>
+                  </span>
                   <span className="header__link">Work</span>
                   <span className="header__link">About Me</span>
+                  <span className="header__divider" />
+                  <HeaderLinks />
                 </nav>
-                <HeaderLinks />
               </div>
             </div>
           </section>

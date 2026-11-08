@@ -64,10 +64,14 @@
 }
 
 .logo-card__bar .header {
+  position: static;
   padding: 1rem 1.25rem;
 }
 
 .logo-card__small {
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
   display: inline-grid;
   place-items: center;
 }

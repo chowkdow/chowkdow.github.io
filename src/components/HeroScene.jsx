@@ -8,25 +8,33 @@ const RIDGE_RIGHT = 0.54 // skyline height at the right edge, from the top
 const RIDGE_CURVE = 1.5 // >1 = steeper on the left, flattening toward the crest
 const DENSITY = 56 // lower = more blades
 const MAX_BLADES = 4200 // cap on wide screens, where DENSITY alone would keep adding more
+const NEAR_THIN = 0.4 // fraction of blades dropped from the closest layer (0 = as dense as the rest)
 const WIND = 1 // ambient breeze strength
 const RADIUS = 150 // cursor reach, px
 const PUSH = 1.6 // how hard the cursor parts the grass
 const BANDS = 6 // depth bands, far to near
+const BLADE_WIDTH = 1.8 // how wide each blade is at its widest (middle), relative to the old line thickness
 
-const GRASS_HEX = ['#517d47', '#729955']
+// grass colours, nearest (darkest) to furthest (lightest)
+const GRASS_HEX = ['#5a8549', '#6a9450', '#80a95b']
 const FLOWER_HEX = ['#ffffff', '#f6dd7a', '#e6a4b4']
+// flower stems: a deeper green than any grass, drawn as thin even lines so
+// they read as stems rather than leaf-shaped blades
+const STEM_HEX = '#3d6436'
+const STEM_NIGHT_HEX = '#15291f'
 const FLOWER_CHANCE = 0.045 // fraction of field spots that become a flower instead of a grass blade
-const GROUND_FAR_HEX = '#a9c98f'
-const GROUND_NEAR_HEX = '#7fae5e'
+const GROUND_FAR_HEX = '#97b97c'
+const GROUND_NEAR_HEX = '#709f51'
 // day sky: deeper blue overhead fading to a pale haze at the horizon,
 // which is most of what gives the daytime scene its sense of distance
-const SKY_TOP_HEX = '#3b93c6' // a lighter take on the header links' hover blue
+const SKY_TOP_HEX = '#4fb4ea' // bright, clear sky blue
 const SKY_LOW_HEX = '#c8e9ef'
 const CLOUD_HEX = '#ffffff'
 
 // night palette: each day colour above has a night twin at the same index,
 // and the scene blends between the two as the switch is flipped
-const GRASS_NIGHT_HEX = ['#1d3a2c', '#2b4c36']
+const GRASS_MINGLE = 0.08 // how much neighbouring grass colours blend where their bands meet (0 = hard edges)
+const GRASS_NIGHT_HEX = ['#1a3528', '#25452f', '#33573a']
 const FLOWER_NIGHT_HEX = ['#9aa6c4', '#8d8a6a', '#86707e']
 const GROUND_FAR_NIGHT_HEX = '#2c4640'
 const GROUND_NEAR_NIGHT_HEX = '#1e3528'
@@ -51,8 +59,8 @@ const CLOUD_DUSK_HEX = '#f5c3b6'
 // switch moves toward night
 const SUN_HEX = '#ffe78f'
 const SUN_DUSK_HEX = '#ff9d5c'
-const SUN_X = 0.86 // across, as a fraction of width
-const SUN_Y = 0.16 // daytime height of its centre, from the top, as a fraction of height
+const SUN_X = 0.9 // across, as a fraction of width - mirroring the moon on the left
+const SUN_Y = 0.2 // daytime height of its centre, from the top, as a fraction of height - level with the moon
 
 // dandelion seeds: the daytime twin of the stirred fireflies - brushing
 // through the grass sends little white specks floating up and off with the breeze
@@ -131,6 +139,8 @@ const SKY_LOW_DUSK = hex(SKY_LOW_DUSK_HEX)
 const CLOUD_DUSK = hex(CLOUD_DUSK_HEX)
 const SUN = hex(SUN_HEX)
 const SUN_DUSK = hex(SUN_DUSK_HEX)
+const STEM = hex(STEM_HEX)
+const STEM_NIGHT = hex(STEM_NIGHT_HEX)
 
 // house: positioned on the ridge line itself, using the same curve the
 // ground is drawn with so its base always sits right on the hill crest
@@ -141,7 +151,7 @@ const HOUSE_TOP_PCT = (RIDGE_LEFT + (RIDGE_RIGHT - RIDGE_LEFT) * houseRise) * 10
 const bandWidth = []
 for (let b = 0; b < BANDS; b++) {
   const depth = (b + 0.5) / BANDS
-  bandWidth[b] = 0.6 + 1.7 * depth
+  bandWidth[b] = 0.4 + 2.4 * Math.pow(depth, 1.3)
 }
 
 export default function HeroScene() {
@@ -326,7 +336,7 @@ export default function HeroScene() {
       const sunFade = 1 - smooth(0.5, 0.8, n)
       if (sunFade > 0.01) {
         const set = Math.min(1, n / 0.55)
-        const sr = 30 * k
+        const sr = 22 * k // same size as the moon
         const sx = w * SUN_X
         const sy = lerp(h * SUN_Y, ridgeY(sx) + sr * 1.3, set * set)
         const sunCol = mix(SUN, SUN_DUSK, set)
@@ -366,7 +376,7 @@ export default function HeroScene() {
       // way back to day) - drawn before the hills, so they hide it while low
       const rise = smooth(0.3, 0.95, n)
       const mr = 22 * k
-      const mx = w * 0.2
+      const mx = w * 0.1
       const my = lerp(ridgeY(mx) + mr * 1.3, h * 0.2, rise)
       const halo = ctx.createRadialGradient(mx, my, mr, mx, my, mr * 2.5)
       halo.addColorStop(0, css(MOON, 0.12))
@@ -490,30 +500,41 @@ export default function HeroScene() {
       const avgTop = h * ((RIDGE_LEFT + RIDGE_RIGHT) / 2)
       const count = Math.min(MAX_BLADES, Math.max(1200, Math.round((w * (h - avgTop)) / (DENSITY * k * k))))
 
+      // tallest stretch of ground (at the high right-hand crest)
+      const groundMax = h * 1.04 - Math.min(ridgeY(0), ridgeY(w))
       for (let i = 0; i < count; i++) {
-        // lower exponent biases the distribution further toward the near
-        // field (d close to 1), thinning out the small, distant blades
-        const d = Math.pow(Math.random(), 0.55)
-        const x = rand(-0.02, 1.02) * w
+        // the same number of blades per patch of screen everywhere, so every
+        // layer of grass is equally dense: groundY spreads depth d over the
+        // screen as d^1.4, so far rows are squeezed into a thin strip near
+        // the ridge. Picking d as random^(1 / 1.4) undoes that squeeze
+        const d = Math.pow(Math.random(), 1 / 1.4)
+        // thin out the closest layer (the front third), where the blades are
+        // tallest and would otherwise crowd the bottom of the scene
+        if (d > 2 / 3 && Math.random() < NEAR_THIN) continue
+        // the ridge sits lower on the left, so there's less ground there:
+        // pick x in proportion to how tall the ground is at that point, or
+        // the left side ends up far more crowded than the right
+        let x
+        do x = rand(-0.02, 1.02) * w
+        while (Math.random() * groundMax > h * 1.04 - ridgeY(x))
         const y = groundY(x, d) + rand(0, 3)
-        const slope = groundY(x + 3, d) - groundY(x - 3, d)
         const band = Math.min(BANDS - 1, (d * BANDS) | 0)
-        const len = (4 + 32 * Math.pow(d, 1.3)) * k * rand(0.6, 1.25)
+        // size falls off with distance: shorter blades along the far ridge,
+        // tall ones up close, for a sense of depth
+        const len = (8 + 50 * Math.pow(d, 1.5)) * k * rand(0.6, 1.25)
         const stem = { x, y, d, b: 0, ph: Math.random() * 6.28 }
 
         if (Math.random() < FLOWER_CHANCE) {
           const fc = (Math.random() * FLOWER.length) | 0
-          const fr = (2 + 3.2 * Math.pow(d, 1.2)) * k
+          const fr = (1.4 + 4.4 * Math.pow(d, 1.6)) * k
           flowerBuckets[band][fc].push({ ...stem, len: len * 0.72, r: fr, shape: makeFlowerBlob(fr) })
           continue
         }
 
-        // atmospheric perspective: distance (1 - d) dominates the light/dark
-        // choice, so far grass skews pale and near grass skews dark; slope
-        // shading just adds a little texture on top rather than a hard
-        // lit/unlit split, so colours still blend rather than clump
-        const light = Math.max(0, Math.min(1, (1 - d) * 0.8 + (0.5 - slope * 0.3) * 0.2))
-        const c = Math.min(GRASS.length - 1, Math.max(0, Math.round(light * (GRASS.length - 1) + rand(-0.7, 0.7))))
+        // atmospheric perspective in bands: the nearest third of the field
+        // is the darkest colour, getting lighter with distance. The jitter
+        // lets the bands bleed into each other a little where they meet
+        const c = Math.min(GRASS.length - 1, Math.max(0, ((1 - d + rand(-GRASS_MINGLE, GRASS_MINGLE)) * GRASS.length) | 0))
         buckets[band][c].push({ ...stem, len })
       }
     }
@@ -606,6 +627,8 @@ export default function HeroScene() {
       n = smooth(0, 1, nightRaw)
       const grassCol = GRASS.map((c, i) => css(mix(c, GRASS_NIGHT[i], n)))
       const flowerCol = FLOWER.map((c, i) => css(mix(c, FLOWER_NIGHT[i], n)))
+      ctx.strokeStyle = css(mix(STEM, STEM_NIGHT, n))
+      ctx.lineCap = 'round'
 
       ctx.clearRect(0, 0, w, h)
       paintLayer(skyLayer, String(n), drawSkyBase)
@@ -615,28 +638,43 @@ export default function HeroScene() {
         drawHouse()
         drawGroundFill()
       })
-      ctx.lineCap = 'round'
-
       for (let b = 0; b < BANDS; b++) {
-        ctx.lineWidth = bandWidth[b] * k
+        // each blade is a thin boat / leaf shape: pointed at the root,
+        // swelling out through the middle, pointed again at the tip, with
+        // both edges following the same bent curve
+        const hw = bandWidth[b] * k * BLADE_WIDTH * 0.5
         for (let c = 0; c < GRASS.length; c++) {
           const list = buckets[b][c]
           if (!list.length) continue
-          ctx.strokeStyle = grassCol[c]
+          ctx.fillStyle = grassCol[c]
           ctx.beginPath()
           for (const s of list) {
             const target = windAt(s.x, s.d, t, s.ph) + cursorPush(s.x, s.y - s.len * 0.5)
             s.b += (target - s.b) * 0.12
             const bend = Math.max(-1.2, Math.min(1.2, s.b))
             const bx = bend * s.len
+            const cx = s.x + bx * 0.35
+            const cy = s.y - s.len * 0.55
+            const tipX = s.x + bx
+            const tipY = s.y - s.len * (1 - 0.3 * Math.abs(bend))
+            // push the curve's control point out to either side, across the
+            // blade (perpendicular to root -> tip); a quadratic only reaches
+            // half its control's offset, hence the 2 * hw
+            const dx = tipX - s.x
+            const dy = tipY - s.y
+            const inv = (2 * hw) / (Math.hypot(dx, dy) || 1)
+            const nx = -dy * inv
+            const ny = dx * inv
             ctx.moveTo(s.x, s.y)
-            ctx.quadraticCurveTo(s.x + bx * 0.35, s.y - s.len * 0.55, s.x + bx, s.y - s.len * (1 - 0.3 * Math.abs(bend)))
+            ctx.quadraticCurveTo(cx + nx, cy + ny, tipX, tipY)
+            ctx.quadraticCurveTo(cx - nx, cy - ny, s.x, s.y)
           }
-          ctx.stroke()
+          ctx.fill()
         }
 
-        // flowers: a tiny stem bent the same way as the grass, with a
+        // flowers: a thin, even stem bent the same way as the grass, with a
         // solid round bloom drawn at its tip
+        ctx.lineWidth = (0.5 + 0.9 * ((b + 0.5) / BANDS)) * k
         for (let c = 0; c < FLOWER.length; c++) {
           const list = flowerBuckets[b][c]
           if (!list.length) continue
@@ -648,6 +686,10 @@ export default function HeroScene() {
             const bx = bend * s.len
             const tipX = s.x + bx
             const tipY = s.y - s.len * (1 - 0.3 * Math.abs(bend))
+            ctx.beginPath()
+            ctx.moveTo(s.x, s.y)
+            ctx.quadraticCurveTo(s.x + bx * 0.35, s.y - s.len * 0.55, tipX, tipY)
+            ctx.stroke()
             ctx.save()
             ctx.translate(tipX, tipY)
             ctx.fill(s.shape)
@@ -726,10 +768,6 @@ export default function HeroScene() {
   return (
     <div className="hero-scene" ref={fieldRef}>
       <canvas className="hero-scene__canvas" ref={canvasRef} aria-hidden="true" />
-      <h1 className={`hero-scene__title${night ? ' is-night' : ''}`}>
-        <span className="hero-scene__title-by">Designed by</span>
-        <span className="hero-scene__title-name">Jennifer Yi</span>
-      </h1>
       <button
         type="button"
         role="switch"

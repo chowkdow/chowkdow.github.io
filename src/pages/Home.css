@@ -1,0 +1,511 @@
+/* name above the hero card on the left, lined up with the card's edge,
+   and a short intro line out on the right, its last line level with the
+   bottom of the name.
+   The line drops under the name on narrow screens */
+.home-intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  column-gap: 2rem;
+  row-gap: 0.75rem;
+  padding: 2.75rem var(--gutter) 2rem;
+}
+
+.home-intro__cap {
+  margin: 0;
+  max-width: 32ch;
+  /* pulled well in from the card's right edge, more on wider screens */
+  margin-right: clamp(4rem, 16vw, 16rem);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.home-intro__name {
+  margin: 0;
+  font-size: clamp(2.2rem, 5vw, 3.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* the projects under the hero, inset to line up with the hero card's
+   edges */
+.home-projects {
+  padding: 3.5rem var(--gutter) 4rem;
+}
+
+/* "Works" heading with the cards/list chips underneath it */
+.home-projects__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.home-projects__head h2 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* two separate chips: light grey when off, black (like the Resume
+   button) when selected */
+.view-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.view-toggle__option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: inherit;
+  /* same text size and fixed height as the header's Resume button
+     (--pill-height), so the two always match exactly */
+  font-size: 1.05rem;
+  line-height: 1;
+  font-weight: 500;
+  box-sizing: border-box;
+  height: var(--pill-height);
+  padding: 0 0.95rem;
+  border: none;
+  border-radius: 999px;
+  background: #f0f0ee;
+  color: #444444;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.view-toggle__icon {
+  width: 1.05em;
+  height: 1.05em;
+  flex-shrink: 0;
+}
+
+.view-toggle__option:hover {
+  background: #e6e6e3;
+  color: #111111;
+}
+
+.view-toggle__option.is-active {
+  background: #111111;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.view-toggle__option:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+/* ---------- cards view ---------- */
+/* each row: a featured card across half the width, two tall cards across the
+   other half. On narrow screens the featured card takes the full width, with
+   its two tall cards side by side below it */
+.project-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 2rem;
+}
+
+/* every card spans a cover row and a caption row of the parent grid, so all
+   the covers in a row share one height and the captions line up below them */
+.project-card {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.project-card--featured {
+  grid-column: span 2;
+}
+
+.project-card__empty {
+  border-radius: 20px;
+  background: #f0f0ee;
+}
+
+/* the space between rows lives here, since the grid's own row gap has to stay
+   small for the gap between a cover and its caption */
+.project-card__caption {
+  padding-bottom: 2.25rem;
+}
+
+@media (max-width: 720px) {
+  .project-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+
+  /* no featured cover beside them to set a height here, so they need their own */
+  .project-card:not(.project-card--featured) > :first-child {
+    min-height: 14rem;
+  }
+}
+
+/* ---------- folders view ---------- */
+.folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 1.75rem;
+}
+
+/* a folder: darker back panel with a tab, covers peeking out of the top,
+   and the lighter front panel with the name and count */
+.folder {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: #111111;
+  text-align: left;
+  cursor: pointer;
+}
+
+.folder__back {
+  position: absolute;
+  inset: 18px 0 0 0;
+  border-radius: 0 16px 16px 16px;
+  background: var(--folder-tab);
+}
+
+/* the tab, on the back panel's top-left */
+.folder__back::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 42%;
+  height: 18px;
+  border-radius: 12px 12px 0 0;
+  background: var(--folder-tab);
+}
+
+.folder__peeks {
+  position: absolute;
+  top: 32px;
+  left: 10%;
+  right: 10%;
+  height: 60%;
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* covers fanned slightly, overlapping like papers in the folder */
+.folder__peek {
+  position: absolute;
+  top: calc(var(--i) * 4px);
+  left: calc(var(--i) * 27%);
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.15);
+  transform: rotate(calc((var(--i) - 1) * 6deg));
+}
+
+.folder__peek img,
+.folder__peek video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.folder__front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  padding: 1rem 1.15rem;
+  border-radius: 16px;
+  background: var(--folder);
+  box-shadow: 0 -2px 10px rgba(17, 17, 17, 0.06);
+  transition: box-shadow 0.2s ease;
+}
+
+.folder__name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.folder__count {
+  font-size: 0.9rem;
+  color: rgba(17, 17, 17, 0.6);
+}
+
+/* hover lifts the covers a little out of the folder; open lifts them more
+   and rings the front */
+.folder:hover .folder__peeks {
+  transform: translateY(-8px);
+}
+
+.folder.is-open .folder__peeks {
+  transform: translateY(-14px);
+}
+
+.folder.is-open .folder__front {
+  box-shadow: inset 0 0 0 2px #111111;
+}
+
+.folder:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+/* the open folder's projects, as rows under the tiles */
+.folder-panel {
+  margin-top: 2.5rem;
+}
+
+/* ---------- project rows (inside an open folder) ---------- */
+.project-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid #e6e6e3;
+}
+
+.project-list__row {
+  display: grid;
+  grid-template-columns: 56px 4.5rem minmax(0, 1fr) minmax(0, 14rem) 1.5rem;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 0.25rem;
+  border-bottom: 1px solid #e6e6e3;
+  color: #111111;
+}
+
+.project-list__thumb {
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.project-list__thumb img,
+.project-list__thumb video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-list__year {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.project-list__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.75rem;
+  row-gap: 0.15rem;
+}
+
+.project-list__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+
+.project-list__summary {
+  color: var(--muted);
+}
+
+.project-list__tags {
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-align: right;
+}
+
+.project-list__arrow {
+  justify-self: end;
+  transition: transform 0.25s ease, color 0.2s ease;
+}
+
+.project-list__row:hover .project-list__title,
+.project-list__row:hover .project-list__arrow {
+  color: #0a84ff;
+}
+
+.project-list__row:hover .project-list__arrow {
+  transform: translateX(4px);
+}
+
+.project-list__row:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* narrow screens: the thumbnail on the left spanning the row, with the
+   title, year and tags stacked beside it and the arrow on the right */
+@media (max-width: 720px) {
+  .project-list__row {
+    grid-template-columns: 56px minmax(0, 1fr) 1.5rem;
+    gap: 0.2rem 1rem;
+  }
+
+  .project-list__thumb {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+
+  .project-list__main {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .project-list__year {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .project-list__tags {
+    grid-column: 2;
+    grid-row: 3;
+    text-align: left;
+  }
+
+  .project-list__arrow {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-projects {
+    padding-block: 2.5rem;
+  }
+
+  .home-projects__head {
+    margin-bottom: 1.5rem;
+  }
+
+  .view-toggle__option {
+    font-size: 0.9rem;
+  }
+
+  .project-card__caption {
+    padding-bottom: 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-toggle__option,
+  .folder__peeks,
+  .project-list__arrow {
+    transition: none;
+  }
+}
+
+/* view transitions (switching views, opening folders): covers and titles glide between their
+   card and row positions. Nothing is cross-faded (that layered two
+   half-transparent copies and read as laggy ghosting) */
+::view-transition-group(*) {
+  animation-duration: 0.9s;
+  /* gentle ease-in-out, so it starts softly instead of snapping off */
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+/* moving pieces: show only the new snapshot, fully opaque, as it moves
+   and reshapes from the old position */
+::view-transition-old(*.cover),
+::view-transition-old(*.title) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(*.cover),
+::view-transition-new(*.title) {
+  animation: none;
+}
+
+/* covers fill their group as it reshapes, so a wide cover crops neatly
+   down into the square thumbnail */
+::view-transition-new(*.cover) {
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the projects area (whichever view is showing) gets its own layer, so
+   only it fades: the old layout's text and dividers fade out first, then
+   the new one's fade in, so the two never overlap */
+.project-cards,
+.project-folders {
+  view-transition-name: project-view;
+}
+
+/* a cover or title with nowhere to go (say, a card whose project has no
+   peek in its folder) fades instead of vanishing or popping in */
+::view-transition-old(*.cover):only-child,
+::view-transition-old(*.title):only-child {
+  animation: vt-fade-out 0.25s ease-in both;
+  opacity: 1;
+}
+
+::view-transition-new(*.cover):only-child,
+::view-transition-new(*.title):only-child {
+  animation: vt-fade-in 0.35s ease-out 0.15s both;
+}
+
+/* folder tiles appearing or leaving with the view switch fade like the
+   rest of the projects area */
+::view-transition-old(*.folder):only-child {
+  animation: vt-fade-out 0.2s ease-in both;
+}
+
+::view-transition-new(*.folder):only-child {
+  animation: vt-fade-in 0.35s ease-out 0.15s both;
+}
+
+::view-transition-old(project-view) {
+  animation: vt-fade-out 0.2s ease-in both;
+}
+
+::view-transition-new(project-view) {
+  animation: vt-fade-in 0.35s ease-out 0.15s both;
+}
+
+/* the rest of the page (header, hero, heading, chips) just switches
+   instantly underneath - it barely changes, and fading it blanked the
+   whole screen */
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}

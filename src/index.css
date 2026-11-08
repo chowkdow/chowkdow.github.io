@@ -1,6 +1,13 @@
 :root {
   --bg: #ffffff;
   --fg: #111111;
+  --muted: #666666;
+  /* left/right page margin, shared by the header, hero card and project
+     tiles so their edges line up. Scales with the window: 16px on phones
+     up to 5rem on wide screens */
+  --gutter: clamp(16px, 5vw, 5rem);
+  /* shared height for the header's Resume button and the Works view chips */
+  --pill-height: 38px;
   color-scheme: light;
 }
 
@@ -34,4 +41,20 @@ img {
 h1, h2, h3 {
   font-weight: 600;
   line-height: 1.2;
+}
+
+/* project cards: hovering one eases it in slightly */
+.project-card {
+  transform: scale(1);
+  transition: transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.project-card:hover {
+  transform: scale(0.975);
+}
+
+@media (max-width: 560px) {
+  :root {
+    --pill-height: 34px;
+  }
 }
