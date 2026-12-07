@@ -1,51 +1,66 @@
-/* the header is just one centred pill: logo, Work / About Me, then
-   LinkedIn / Email / Resume after a thin divider. The pill floats, pinned
-   to the top as the page scrolls under it */
+/* the header is one plain line of text in the white band along the top of
+   the page (--hero-band, the same band the hero leaves above itself): the logo,
+   Work and About on the left, LinkedIn / Email / Resume on the right.
+   Pinned to the top as the page scrolls under it */
 .header {
   position: sticky;
   top: 0;
   z-index: 10;
-  /* the bar itself is invisible; only the pill catches clicks, so content
-     scrolling under the empty sides stays clickable */
-  pointer-events: none;
   width: 100%;
+  height: var(--header-h);
   display: flex;
-  justify-content: center;
-  padding: 1.5rem var(--gutter) 0.7rem;
+  align-items: flex-start;
+  /* 28px down from the top, and in from the sides the same as the hero
+     card, so the logo and the links line up with its edges */
+  padding: var(--header-top) var(--hero-side) 0;
   box-sizing: border-box;
+  background: var(--bg);
+  transition: background 0.6s ease;
 }
 
 .header__nav {
+  /* three columns: the logo on the left, the pages dead centre, and the
+     outward links on the right (the outer two share the leftover space
+     equally, so the middle stays centred on the page) */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.75rem;
+  width: 100%;
+}
+
+.header__name {
+  justify-self: start;
+}
+
+.header__group {
   display: flex;
   align-items: center;
   gap: 1.75rem;
-  /* tighter on the right, where the Resume button sits inside the pill */
-  padding: 0.4rem 0.4rem 0.4rem 1.1rem;
-  border-radius: 999px;
-  background: #f0f0ee;
-  pointer-events: auto;
-  /* soft lift so it stays distinct over the hero and tiles beneath */
-  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.06), 0 6px 20px rgba(17, 17, 17, 0.08);
+}
+
+.header__group--end {
+  justify-self: end;
 }
 
 .header__name {
   display: inline-flex;
   align-items: center;
-  font-size: 1.25rem;
-  color: #111111;
+  font-size: 1.1rem;
+  color: var(--fg);
 }
 
 .header__logo {
-  /* the flower from the original logo, used as a mask and filled with the
-     link's colour (currentColor) */
-  width: 1.4em;
-  height: 1.4em;
+  /* the candy logo (public/brand/candy.svg), used as a mask and filled
+     with the link's colour (currentColor) */
+  width: 1.8em;
+  height: 1.8em;
   flex-shrink: 0;
   background: currentColor;
-  -webkit-mask: url('/photos/flower-mark.png') center / contain no-repeat;
-  mask: url('/photos/flower-mark.png') center / contain no-repeat;
-  /* a little spin on hover: one petal's worth (72deg, so it lands looking
-     the same), with a slight springy overshoot */
+  -webkit-mask: url('/brand/candy.svg') center / contain no-repeat;
+  mask: url('/brand/candy.svg') center / contain no-repeat;
+  /* a little spin on hover: half a turn (the candy looks the same flipped
+     end for end), with a slight springy overshoot */
   transition:
     transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
     background-color 0.2s ease;
@@ -53,44 +68,32 @@
 
 .header__name:hover .header__logo,
 .header__name:focus-visible .header__logo {
-  transform: rotate(72deg);
+  transform: rotate(180deg);
 }
 
-/* turns the same blue as the text links on hover (the flower is filled
+/* turns the same blue as the text links on hover (the candy is filled
    with currentColor) */
 .header__name:hover {
-  color: #0a84ff;
+  color: var(--brand);
 }
 
 .header__link {
-  font-size: 1.05rem;
-  color: #111111;
+  font-size: 0.95rem;
+  color: var(--fg);
   white-space: nowrap;
   transition: color 0.2s ease;
 }
 
 /* bright blue hover, shared by the text links and the logo */
 .header__link:hover {
-  color: #0a84ff;
+  color: var(--brand);
 }
 
-/* Resume: a dark pill nested inside the grey one, hugging its label. On
-   hover a document icon slides out beside the label and the button widens
-   to fit it */
+/* LinkedIn, Email and Resume: plain links like the rest. On hover a small
+   external-link arrow slides out beside each label */
 .header__button {
   display: inline-flex;
   align-items: center;
-  box-sizing: border-box;
-  height: var(--pill-height);
-  padding: 0 0.95rem;
-  border-radius: 999px;
-  background: #111111;
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.header__button:hover {
-  color: #ffffff;
 }
 
 .header__button-icon {
@@ -110,25 +113,45 @@
 .header__button:hover .header__button-icon,
 .header__button:focus-visible .header__button-icon {
   max-width: 1em;
-  margin-left: 0.45em;
+  margin-left: 0.3em;
   opacity: 1;
   transform: none;
+}
+
+/* on these the word stays black on hover; only the candy beside it shows, in blue */
+.header__button:hover {
+  color: var(--fg);
+}
+
+.header__button-icon {
+  color: var(--brand);
+}
+
+/* the candy: the logo as a mask, filled with the blue. It tips upright
+   with a small turn (45deg) as it slides in */
+.header__button-icon--candy {
+  display: inline-block;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: url('/brand/candy.svg') center / contain no-repeat;
+  mask: url('/brand/candy.svg') center / contain no-repeat;
+  transform: translateX(-6px) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header__button-icon--candy {
+    transform: none;
+  }
 }
 
 .header__button:focus-visible {
   border-radius: 999px;
 }
 
-/* separates the site's own pages from the outward links */
-.header__divider {
-  width: 1px;
-  height: 1.1rem;
-  background: rgba(17, 17, 17, 0.18);
-}
-
+/* pushes the outward links over to the right end of the line */
 .header__link:focus-visible,
 .header__name:focus-visible {
-  outline: 2px solid #111111;
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -142,13 +165,9 @@
 
 /* six items have to fit in one pill on a phone, so everything tightens */
 @media (max-width: 560px) {
-  .header {
-    padding-block: 1rem 0.6rem;
-  }
-
-  .header__nav {
+  .header__nav,
+  .header__group {
     gap: 0.75rem;
-    padding: 0.3rem 0.3rem 0.3rem 0.75rem;
   }
 
   .header__name {

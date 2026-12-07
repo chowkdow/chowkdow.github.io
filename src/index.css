@@ -1,14 +1,49 @@
 :root {
   --bg: #ffffff;
+  /* the white band above and below the hero scene, which the header sits in */
+  --hero-band: 7vh;
+  /* and the gap down either side of the page - the header, the hero card
+     and the work grid all line up on it: 64px, or 24px on narrower
+     screens (as on snts.im) */
+  --hero-side: 64px;
+  /* the header bar: 28px above the nav, its line of links (as tall as the
+     logo, 2rem), then 20px of clear space below before the page scrolls
+     under it */
+  --header-top: 28px;
+  --header-bottom: 20px;
+  --header-h: calc(var(--header-top) + 2rem + var(--header-bottom));
   --fg: #111111;
   --muted: #666666;
   /* left/right page margin, shared by the header, hero card and project
      tiles so their edges line up. Scales with the window: 16px on phones
      up to 5rem on wide screens */
   --gutter: clamp(16px, 5vw, 5rem);
-  /* shared height for the header's Resume button and the Works view chips */
-  --pill-height: 38px;
   color-scheme: light;
+  /* grey surfaces: the About canvas, the mosaic's tiles */
+  --surface: #f0f0ee;
+  /* the brand blue: the day sky's deep blue from the top of the hero scene
+     (SKY_TOP_HEX in HeroScene.jsx) - what links, titles and labels turn
+     on hover */
+  --brand: #2460b7;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --hero-side: 24px;
+  }
+}
+
+/* dark mode (the hero scene at night): a deep navy-black that sits with
+   the night sky, and soft white type */
+:root[data-theme='dark'] {
+  --bg: #0c0f1c;
+  --fg: #eceef4;
+  --muted: #9097ab;
+  --surface: #171b2b;
+  /* at night, the sky's paler blue from the horizon, so it still stands
+     out against the dark */
+  --brand: #4393da;
+  color-scheme: dark;
 }
 
 * {
@@ -23,7 +58,9 @@ html, body {
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  /* easing over with the scene's fade to night */
+  transition: background 0.8s ease, color 0.8s ease;
+  font-family: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -41,20 +78,4 @@ img {
 h1, h2, h3 {
   font-weight: 600;
   line-height: 1.2;
-}
-
-/* project cards: hovering one eases it in slightly */
-.project-card {
-  transform: scale(1);
-  transition: transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
-
-.project-card:hover {
-  transform: scale(0.975);
-}
-
-@media (max-width: 560px) {
-  :root {
-    --pill-height: 34px;
-  }
 }
