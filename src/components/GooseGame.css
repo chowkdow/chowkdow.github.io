@@ -1,0 +1,9 @@
+/* the game's Start / Retry button: the green character's green */
+.goose-game__button {
+  background: #379256;
+  transition: background 0.15s ease;
+}
+
+.goose-game__button:hover {
+  background: #2c7845;
+}

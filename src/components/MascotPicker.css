@@ -1,0 +1,96 @@
+/* fills its box; the colour eases over when a new character's picked */
+.mascot-picker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.4s ease;
+}
+
+/* the character over its swatches, at the old hero's size, scaled (from
+   the middle) to fit */
+.mascot-picker__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+}
+
+/* a new pick pops in with a little bounce */
+.mascot-picker__character {
+  animation: mascot-picker-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes mascot-picker-pop {
+  from {
+    transform: scale(0.6) rotate(-12deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* (as on the old home page) the character and its trinket, gently bobbing */
+.mascot-picker .mascot-with-trinket {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  animation: mascot-picker-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes mascot-picker-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.mascot-picker .mascot-trinket {
+  position: absolute;
+}
+
+.mascot-picker .mascot-trinket--blue { right: -14px; bottom: 18px; width: 30px; height: 54px; }
+.mascot-picker .mascot-trinket--green { right: -10px; bottom: 22px; width: 25px; height: 47px; }
+.mascot-picker .mascot-trinket--yellow { right: -14px; bottom: 26px; width: 40px; height: 36px; }
+.mascot-picker .mascot-trinket--purple { right: -28px; bottom: 10px; width: 76px; height: 81px; }
+
+/* the swatches, in a white pill */
+.mascot-picker__swatches {
+  display: flex;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 24px -10px rgba(15, 23, 42, 0.26);
+}
+
+.mascot-picker__swatch {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px transparent;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.mascot-picker__swatch:hover {
+  transform: scale(1.1);
+}
+
+.mascot-picker__swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #c2c2c2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-picker__character,
+  .mascot-picker .mascot-with-trinket {
+    animation: none;
+  }
+}
