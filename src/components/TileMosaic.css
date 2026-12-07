@@ -1,0 +1,90 @@
+/* the hero scene brings its own side margins, so only the mosaic is inset
+   here to line up with it */
+.mosaic-page {
+  padding: 2.75rem 0 4rem;
+}
+
+.mosaic-page > .mosaic {
+  margin: 3.5rem var(--gutter) 0;
+}
+
+.mosaic {
+  --gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  gap: var(--gap);
+  aspect-ratio: 16 / 10;
+}
+
+.mosaic__tile {
+  position: relative;
+  padding: 0;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  perspective: 900px;
+}
+
+.mosaic__tile:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+
+.mosaic__card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+
+/* the card's two sides; the back starts turned away, so a half turn of the
+   card brings it round the right way */
+.mosaic__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface);
+  backface-visibility: hidden;
+  transition: filter 0.2s ease;
+}
+
+.mosaic__face--1 {
+  transform: rotateY(180deg);
+}
+
+.mosaic__tile:hover .mosaic__face {
+  filter: brightness(1.08);
+}
+
+/* the whole image at the size of the full grid (gaps included), shifted so
+   this tile shows only its own slice - lined up, the tiles read as one picture */
+.mosaic__slice {
+  position: absolute;
+  left: calc(var(--col) * (-100% - var(--gap)));
+  top: calc(var(--row) * (-100% - var(--gap)));
+  width: calc(var(--cols) * 100% + (var(--cols) - 1) * var(--gap));
+  height: calc(var(--rows) * 100% + (var(--rows) - 1) * var(--gap));
+  background-size: cover;
+  background-position: center;
+}
+
+@media (max-width: 560px) {
+  .mosaic {
+    --gap: 4px;
+    aspect-ratio: 4 / 3;
+  }
+
+  .mosaic__tile,
+  .mosaic__face {
+    border-radius: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mosaic__card {
+    transition: none;
+  }
+}
