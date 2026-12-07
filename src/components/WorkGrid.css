@@ -1,0 +1,269 @@
+/* the home page's grid of work under the hero: four projects on a 12
+   column grid, in two rows of staggered widths - each a grey placeholder
+   box with its title and a short line under it. Its sides line up with the hero card's
+   (--hero-side in from the page edges) */
+.work-grid {
+  /* one light neutral grey for every box, so the screens set on them do
+     the talking (#f6f6f6), a step deeper on hover */
+  --tile: #f6f6f6;
+  --tile-2: #f6f6f6;
+  --tile-3: #f6f6f6;
+  --tile-hover: #efefef;
+  --tile-stroke: rgba(0, 0, 0, 0.14);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-auto-rows: clamp(70px, 7vw, 120px);
+  /* the space between boxes: a little more down (room under each one's
+     line) than across */
+  gap: 2.5rem 1rem;
+  padding: 0 var(--hero-side) var(--hero-band);
+}
+
+/* the header's Work and Playground links scroll to a section's top: stop
+   just under the header, with a little room, not hidden behind it */
+.work-grid {
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+/* at night: the same few greys, in the dark */
+:root[data-theme='dark'] .work-grid {
+  --tile: #161a29;
+  --tile-2: #1b2031;
+  --tile-3: #141826;
+  --tile-hover: #222739;
+  --tile-stroke: rgba(255, 255, 255, 0.12);
+}
+
+/* the box takes whatever height is left over the words */
+.work-grid__item {
+  display: flex;
+  flex-direction: column;
+}
+
+.work-grid__tile {
+  flex: 1;
+  min-height: 0;
+  background: var(--tile);
+  transition: background 0.4s ease;
+}
+
+/* a few slightly different greys, so the mosaic doesn't read as one slab */
+.work-grid__item:nth-child(3n + 2) .work-grid__tile {
+  background: var(--tile-2);
+}
+
+.work-grid__item:nth-child(4n + 3) .work-grid__tile {
+  background: var(--tile-3);
+}
+
+
+/* no outline round the boxes - just the grey (a 1px stroke, drawn over
+   any image or video, can go back here: .work-grid__tile::after with
+   border: 1px solid var(--tile-stroke)) */
+
+/* a project's image or video, filling its box (cropped to fit, not stretched) */
+.work-grid__tile {
+  position: relative;
+  overflow: hidden;
+}
+
+.work-grid__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* with an image (or a video), the box takes its own shape (its full width, as
+   tall as the image needs) rather than filling the space - so it can come
+   out shorter than the boxes beside it */
+.work-grid__tile--image {
+  flex: none;
+}
+
+.work-grid__tile--image .work-grid__image {
+  position: static;
+  display: block;
+  height: auto;
+}
+
+/* a cover keeps the box at its size in the grid and fills it. A cover
+   image is pinned to the top, so anything that doesn't fit is cut off the
+   bottom; a cover video is centred and zoomed in a little (1.15x) so its
+   content fills more of the box */
+.work-grid__tile--cover img.work-grid__image {
+  object-position: top center;
+}
+
+.work-grid__tile--cover video.work-grid__image {
+  object-position: center;
+  transform: scale(1.15);
+}
+
+/* ...or shows the whole of it, unzoomed, in the middle of the box */
+.work-grid__tile--contain .work-grid__image,
+.work-grid__tile--cover.work-grid__tile--contain video.work-grid__image {
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}
+
+/* the title and the line under it */
+/* the title, with any small note (meta) across from it on the right */
+.work-grid__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.work-grid__meta {
+  font-size: 0.875rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.work-grid__title {
+  /* one line: if it doesn't fit beside the labels, it's cut off with an
+     ellipsis rather than wrapping */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* the labels: little black rectangles (square corners) with white type,
+   set across from the title - flipping to light on dark at night */
+.work-grid__tags {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  align-self: center;
+}
+
+.work-grid__tag {
+  padding: 0.3rem 0.7rem;
+  background: var(--fg);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--bg);
+  white-space: nowrap;
+}
+
+/* hovering a card changes nothing - the boxes stay still (to bring back
+   a little give: .work-grid__item:hover .work-grid__tile { transform:
+   scale(0.98) }) */
+
+/* the three Carta projects first - the Annual Return big on the left, Carta
+   Home and the GP member experience stacked on the right - then Aristotle
+   and one more, their widths staggered so the gaps between them don't line up:
+   [ 1 spotlight     ][ 2      ]
+   [                 ][ 3      ]
+   [ 4      ][ 5 wide          ] */
+/* the work: rows of two, a wide box and a narrow one, swapping sides each
+   row (as on adityad.as). The wide one's a little taller than the narrow
+   one beside it - their tops line up, their bottoms don't:
+   [ 1 Carta Wrapped     ][ 2 mascot  ]
+   [                     ]
+   [ 3 Hamming ][ 4 BDC                ]
+               [                       ] */
+.work-grid:not(.work-grid--playground) {
+  grid-auto-rows: auto;
+  align-items: start;
+}
+
+.work-grid:not(.work-grid--playground) .work-grid__tile {
+  flex: none;
+}
+
+.work-grid__item--1 { grid-column: 1 / 8; grid-row: 1; }
+.work-grid__item--2 { grid-column: 8 / 13; grid-row: 1; }
+.work-grid__item--3 { grid-column: 1 / 6; grid-row: 2; }
+.work-grid__item--4 { grid-column: 6 / 13; grid-row: 2; }
+
+/* wide boxes 16:9, narrow ones a flatter-feeling 3:2 at their narrower
+   width - so the narrow one comes out a bit shorter */
+.work-grid__item--1 .work-grid__tile,
+.work-grid__item--4 .work-grid__tile { aspect-ratio: 16 / 9; }
+.work-grid__item--2 .work-grid__tile,
+.work-grid__item--3 .work-grid__tile { aspect-ratio: 3 / 2; }
+
+/* the playground: four across, every box the same width but a different
+   shape - their tops in line and their bottoms not (like a row of
+   prints pinned up):
+   [ 1 ][ 2 ][ 3 ][ 4 ]
+   [   ][   ][___][   ]
+   [___][   ]     [___]
+        [___]
+   and their lines can run onto two lines rather than being cut off */
+.work-grid--playground {
+  grid-auto-rows: auto;
+  align-items: start;
+}
+
+/* (and none of the work's set places above - they just flow in order) */
+.work-grid--playground .work-grid__item {
+  grid-column: span 3;
+  grid-row: auto;
+}
+
+.work-grid--playground .work-grid__tile {
+  flex: none;
+  aspect-ratio: 1 / 1;
+}
+
+/* each one's shape is set in WorkGrid.jsx (shape: 'tall' 4:5, 'wide'
+   4:3 or 'landscape' 16:10) to suit what's in it - square otherwise */
+.work-grid--playground .work-grid__item--tall .work-grid__tile {
+  aspect-ratio: 4 / 5;
+}
+
+.work-grid--playground .work-grid__item--wide .work-grid__tile {
+  aspect-ratio: 4 / 3;
+}
+
+.work-grid--playground .work-grid__item--landscape .work-grid__tile {
+  aspect-ratio: 16 / 10;
+}
+
+.work-grid--playground .work-grid__title {
+  white-space: normal;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .work-grid__tile {
+    transition: none;
+  }
+}
+
+/* phones: one tile a row, full width */
+@media (max-width: 700px) {
+  .work-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: auto;
+    gap: 0.75rem;
+    padding: 0 var(--gutter) var(--gutter);
+  }
+
+  .work-grid__item[class*='work-grid__item--'] {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  /* every box the same 16:9 shape, one under another */
+  .work-grid__item[class*='work-grid__item--'] .work-grid__tile {
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+}

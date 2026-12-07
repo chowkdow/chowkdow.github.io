@@ -1,0 +1,62 @@
+/* About: the name-to-logo animation in a grey box on the left, the words
+   on the right - its sides on the same lines as the work grid's */
+.about-section {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 2rem var(--hero-side) 6rem;
+  /* the header's About link scrolls here: stop just under the header */
+  scroll-margin-top: calc(var(--header-h) + 1.5rem);
+}
+
+.about-section__stage {
+  grid-column: 1 / 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 10;
+  background: var(--surface);
+  color: var(--fg);
+  overflow: hidden;
+  transition: background 0.8s ease, color 0.8s ease;
+}
+
+/* the name a size that fits the box */
+.about-section__stage .home-intro__name,
+.about-section__stage .name-logo {
+  font-size: clamp(2rem, 4vw, 3.75rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.about-section__text {
+  grid-column: 8 / 13;
+}
+
+.about-section__heading {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.about-section__text p {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* phones: the words under the box */
+@media (max-width: 700px) {
+  .about-section {
+    grid-template-columns: 1fr;
+    padding: 1rem var(--gutter) 4rem;
+  }
+
+  .about-section__stage,
+  .about-section__text {
+    grid-column: 1 / -1;
+  }
+}

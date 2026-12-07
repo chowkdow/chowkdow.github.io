@@ -1,12 +1,3 @@
-// folders for the Folders view, in display order. `color` is the folder's
-// front, `tab` its darker back and tab - both from the hero's meadow
-// flower palette
-export const folders = [
-  { id: "product", name: "Product Design", color: "#d6e6c9", tab: "#b9d3a6" },
-  { id: "motion", name: "Motion", color: "#f4d3dc", tab: "#e9b6c4" },
-  { id: "research", name: "UX Research", color: "#f8e7a8", tab: "#eed37a" },
-];
-
 // each project's `folder` is one of the folder ids above. `featured` projects
 // get the big cards in the Card view, in this order
 export const projects = [
