@@ -3,7 +3,15 @@ import './AboutSection.css'
 
 // About, at the bottom of the home page under the playground: my name
 // playing out into the candy logo (over and over, in a grey box) on the
-// left, and a few lines about me on the right - placeholder words for now
+// left, and a few lines about me on the right - placeholder words for now.
+// Lines written before, to draw on:
+//   design engineer who loves building end-to-end, from the first messy idea
+//   all the way to the shipped thing.
+//   currently design technologist @ carta & product designer @ uw blueprint,
+//   studying systems design engineering @ waterloo.
+//   open to summer 2027 internships & part-time roles anytime :)
+//   I'm a designer and builder, taking ideas from early exploration all the
+//   way to production, across visuals, product, and systems.
 export default function AboutSection() {
   return (
     <section id="about" className="about-section" aria-label="About">

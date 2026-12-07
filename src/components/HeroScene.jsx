@@ -19,22 +19,6 @@ const GROUND_LUMPS = 0 // how bumpy it is
 // false: no sky gradient or clouds, so the ground (with the sun or moon
 // above it) sits straight on the page
 const SHOW_SKY = true
-// About Me (panel): over which parts of the walk (0 to 1) the scene shrinks
-// over to the left half, and then the name comes in beside it - the second
-// only once the first's done
-const NAME_SHRINK = [0.15, 0.6]
-const NAME_IN = [0.62, 0.85]
-// play (the About Me page): how long the whole sequence takes to play out
-// by itself - curl in, shrink over, name in
-const PLAY_MS = 2600
-// where each of the panel's lines' numbers sits on the shrunk scene, in
-// vw across and vh down the screen (the scene's then the left half, below
-// the white band) - up in the sky, clear of the hill
-const LINE_NUMBER_AT = [
-  { x: 16, y: 22 },
-  { x: 34, y: 34 },
-  { x: 24, y: 48 },
-]
 // the grass's soft focus, built up in steps toward the viewer so there's no
 // hard jump between sharp and blurred: from band `from` on, blurred `blur` px
 // (bands before the first step stay with the hill). Each step is another
@@ -47,16 +31,13 @@ const DREAM_SKY_BLUR = 0 // how blurred the sky is (sun, moon, stars, clouds), p
 const DREAM_RES_BACK = DREAM_SKY_BLUR >= 3 ? 0.4 : 1 // (full when the blur is too light to hide a lower one)
 const DREAM_RES_FRONT = 0.6
 // the walk: the scene pans left a little, as if taking a few steps along the
-// hill (by scrolling the page with pageScroll, or by itself with play)
+// hill (by scrolling the page with pageScroll)
 const PAN = 0.4 // how far the scene pans over the whole scroll, in hero-widths
 const PAN_SCROLL = 850 // px of scrolling it takes to pan all the way
 const PAN_EASE = 0.12 // how quickly the pan catches up with the scrolling (1 = instantly)
 const PAGE_PAN_EASE = 0.3 // the same with pageScroll, where the page's own scrolling is already smooth
 const NIGHT_FADE_MS = 1800 // toggle: how long the switch takes to fade day <-> night, passing through sunset
 const PAGE_PAN_HOLD = 0.15 // pageScroll: the last share of the walk's scrolling just holds the finished scene, before the page moves on
-// the tall scene (unless pageScroll) starts out filling the whole page, and
-// curls in to the card (see --curl in HeroScene.css) before the walk begins
-const CURL_SCROLL = 350 // px of scrolling the curl takes
 const CLOUD_PARALLAX = 0.35 // clouds are further away, so they pan slower than the hill
 const CLOUD_SIZE = 1.8 // scales every cloud up from its size in cloudShape.js
 const DENSITY = 56 // lower = more blades
@@ -266,23 +247,12 @@ for (let b = 0; b < BANDS; b++) {
 // HeroScene.css), and able to curl in to a card.
 // pageScroll: the scene starts as the card (no curling in), the screen's
 // height, and the page scrolls as normal: how far down it is walks the scene
-// along the hill over the first PAN_SCROLL px (unless split or toggle).
-// scrollNight: day turns to night as the scene walks along the hill (with
-// pageScroll, over the first scrolling), sunset on the way.
-// split (with pageScroll): no walk along the hill - the page around it does
-// the moving (see /preview/split) - but day still turns to night, spread
-// over the whole page's scrolling.
+// along the hill over the first PAN_SCROLL px (unless toggle).
 // toggle (with pageScroll): no walk along the hill either - the scene just
 // scrolls away up the page - and a day/night switch instead, fading
 // through sunset (NIGHT_FADE_MS).
-// play: the whole sequence - curl in, walk, shrink over, name in - plays out
-// by itself as soon as it's on the page (the About Me page).
-// panel: { title, lines } - the name and the lines about me that come in
-// beside the shrunk scene, with play, each line picked by hovering its
-// number on the scene
-export default function HeroScene({ tall = false, panel = null, pageScroll = false, scrollNight = false, play = false, split = false, toggle = false }) {
+export default function HeroScene({ tall = false, pageScroll = false, toggle = false }) {
   const fieldRef = useRef(null)
-  const aboutRef = useRef(null)
   const canvasRef = useRef(null)
   const backRef = useRef(null)
   const gridRef = useRef(null)
@@ -305,10 +275,6 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
       // (private browsing etc - it just won't be remembered)
     }
   }, [night, toggle])
-  // which of the panel's lines is showing under the name,
-  // picked by hovering its number on the scene
-  const [activeLine, setActiveLine] = useState(0)
-  const numbersRef = useRef(null)
   useEffect(() => {
     const field = fieldRef.current
     const canvas = canvasRef.current
@@ -359,7 +325,7 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
     let curlNow = curlTarget
     let curlShown = -1
     // n: how far into the night it is (0 = day, 1 = night), which everything
-    // draws from (scrollNight sets it from the walk)
+    // draws from (the toggle sets it)
     let n = 0
 
     // stars and fireflies are positioned in 0..1 fractions so they survive
@@ -591,25 +557,6 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
       const left = (HOUSE_X_PCT / 100) * w - drawW * 0.48
       const top = (HOUSE_TOP_PCT / 100) * h - drawH * HOUSE_SHOW
       return { left, top, drawW, drawH }
-    }
-
-    // About Me (panel): the CSS shrinks the scene over to the left from
-    // --shrink, and brings the name in beside it from --name-in - first the
-    // shrink, all the way; only then the name, over the stretch after it
-    let aboutShown = -1
-    function placePanel() {
-      if (!panel || !tall || panNow === aboutShown) return
-      aboutShown = panNow
-      const shrink = smooth(NAME_SHRINK[0], NAME_SHRINK[1], panNow)
-      const nameIn = smooth(NAME_IN[0], NAME_IN[1], panNow)
-      const root = document.documentElement.style
-      root.setProperty('--shrink', shrink.toFixed(4))
-      root.setProperty('--name-in', nameIn.toFixed(4))
-      // they only take clicks and hovers once they're showing
-      const nameEl = aboutRef.current
-      if (nameEl) nameEl.style.pointerEvents = nameIn > 0.5 ? 'auto' : 'none'
-      const nums = numbersRef.current
-      if (nums) nums.style.pointerEvents = nameIn > 0.5 ? 'auto' : 'none'
     }
 
     // drawn behind what's already on the layer (destination-over), so each
@@ -1187,17 +1134,6 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
       }
       return skyFillLayer.canvas
     }
-    // as if scrolled `at` px from the top
-    function scrollTo(at) {
-      const curlPx = tall ? CURL_SCROLL : 0
-      at = Math.max(0, Math.min(curlPx + PAN_SCROLL, at))
-      if (tall) curlTarget = Math.min(1, at / curlPx)
-      panTarget = Math.max(0, (at - curlPx) / PAN_SCROLL)
-    }
-    // play: the sequence run through by itself, as if scrolled down at an
-    // easy pace, as far as the name being all the way in
-    let playT = 0
-    const playTo = (tall ? CURL_SCROLL : 0) + PAN_SCROLL * NAME_IN[1]
 
 
     function cursorPush(x, y) {
@@ -1224,7 +1160,7 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
       lastT = t
       // toggle: the switch fades the time of day over, at a steady pace
       // (rather than an ease-out) so the sunset in the middle gets its fair
-      // share. scrollNight: how far along the walk is sets it instead
+      // share
       if (toggle) {
         const target = nightTargetRef.current
         if (reduceMotion) nightRaw = target
@@ -1234,11 +1170,7 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
         }
         // (steady: tri eases each colour change itself)
         n = nightRaw
-      } else n = scrollNight ? panNow : 0
-      if (play && playT < PLAY_MS) {
-        playT = reduceMotion ? PLAY_MS : Math.min(PLAY_MS, playT + dt)
-        scrollTo(smooth(0, 1, playT / PLAY_MS) * playTo)
-      }
+      } else n = 0
       panNow = reduceMotion ? panTarget : panNow + (panTarget - panNow) * (pageScroll ? PAGE_PAN_EASE : PAN_EASE)
       if (Math.abs(panTarget - panNow) < 0.0005) panNow = panTarget
       curlNow = reduceMotion ? curlTarget : curlNow + (curlTarget - curlNow) * PAN_EASE
@@ -1249,8 +1181,7 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
         curlShown = curlNow
         document.documentElement.style.setProperty('--curl', curlNow.toFixed(4))
       }
-      pan = split || toggle ? 0 : panNow * PAN * w
-      placePanel()
+      pan = toggle ? 0 : panNow * PAN * w
       const grassCol = GRASS.map((c, i) => css(mix(c, GRASS_NIGHT[i], n)))
       const flowerCol = FLOWER.map((c, i) => css(mix(c, FLOWER_NIGHT[i], n)))
       const centerCol = css(mix(FLOWER_CENTER, FLOWER_CENTER_NIGHT, n))
@@ -1401,7 +1332,7 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
     // The walk's done a little before the page lets go (PAGE_PAN_HOLD), so
     // it's always finished - eased all the way in - before the page moves on
     function handlePageScroll() {
-      const reach = split ? document.documentElement.scrollHeight - window.innerHeight : PAN_SCROLL * (1 - PAGE_PAN_HOLD)
+      const reach = PAN_SCROLL * (1 - PAGE_PAN_HOLD)
       panTarget = Math.max(0, Math.min(1, window.scrollY / Math.max(1, reach)))
     }
     if (pageScroll) {
@@ -1452,7 +1383,7 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
       ro?.disconnect()
       stop()
     }
-  }, [tall, pageScroll, scrollNight, play, panel, split, toggle])
+  }, [tall, pageScroll, toggle])
 
   return (
     <>
@@ -1508,48 +1439,7 @@ export default function HeroScene({ tall = false, panel = null, pageScroll = fal
           </span>
         </button>
       )}
-      {/* a number on the scene for each of the panel's lines; hovering (or
-          focusing) one shows its line under the name */}
-      {panel && tall && panel.lines.length > 0 && (
-        <div className="hero-scene__numbers" ref={numbersRef}>
-          {panel.lines.map((line, i) => {
-            const at = LINE_NUMBER_AT[i % LINE_NUMBER_AT.length]
-            return (
-              <button
-                key={line}
-                type="button"
-                className={`hero-scene__number${i === activeLine ? ' is-active' : ''}`}
-                style={{ left: `${at.x}vw`, top: `${at.y}vh` }}
-                aria-pressed={i === activeLine}
-                aria-label={`Show line ${i + 1}`}
-                onMouseEnter={() => setActiveLine(i)}
-                onFocus={() => setActiveLine(i)}
-                onClick={() => setActiveLine(i)}
-              >
-                {String(i + 1).padStart(2, '0')}
-              </button>
-            )
-          })}
-        </div>
-      )}
     </div>
-    {/* the name, out on the page's white beside the scene once it's shrunk
-        over to the left (placePanel sets --shrink) */}
-    {panel && tall && (
-      <div className="hero-name" ref={aboutRef}>
-        <h1 className="hero-name__title">{panel.title}</h1>
-        {/* the line picked by hovering its number on the scene (keyed, so
-            it fades in afresh each time it changes) */}
-        <div className="hero-name__lines" aria-live="polite">
-          {panel.lines[activeLine] && (
-            <p key={activeLine} className="hero-name__line">
-              <span className="hero-name__line-number">{String(activeLine + 1).padStart(2, '0')}</span>
-              {panel.lines[activeLine]}
-            </p>
-          )}
-        </div>
-      </div>
-    )}
     </>
   )
 }

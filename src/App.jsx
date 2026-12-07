@@ -3,28 +3,9 @@ import Header from './components/Header.jsx'
 import BlueCursor from './components/BlueCursor.jsx'
 import HeroScene from './components/HeroScene.jsx'
 import WorkGrid, { PLAYGROUND } from './components/WorkGrid.jsx'
-import NameToLogo from './components/NameToLogo.jsx'
 import AboutSection from './components/AboutSection.jsx'
-import CloudPreview from './pages/CloudPreview.jsx'
-import LogoPreview from './pages/LogoPreview.jsx'
-import WorksPreview from './pages/WorksPreview.jsx'
-import MascotPlayground from './pages/MascotPlayground.jsx'
-import SessionPreview from './pages/SessionPreview.jsx'
-import SessionPreview2 from './pages/SessionPreview2.jsx'
-import SplitPreview from './pages/SplitPreview.jsx'
 
-// the words about me that come in on the right of the hero as you scroll:
-// my name, then any lines under it (none for now). Some to bring back:
-//   "I'm a designer and builder, taking ideas from early exploration all the way to production, across visuals, product, and systems."
-//   'Currently a design technologist at Carta, previously at Aristotle and Hamming AI.'
-const HERO_PANEL = {
-  title: 'Jennifer Yi',
-  lines: [
-    'design engineer who loves building end-to-end, from the first messy idea all the way to the shipped thing.',
-    'currently design technologist @ carta & product designer @ uw blueprint, studying systems design engineering @ waterloo.',
-    'open to summer 2027 internships & part-time roles anytime :)',
-  ],
-}
+const NAME = 'Jennifer Yi'
 
 // a place I've worked, with its logo just before its name, in the text's
 // colour (the logo's used as a mask, so it follows the text into dark mode).
@@ -65,7 +46,7 @@ function App() {
                 <section className="home-intro">
                   {/* the name with a full stop, drawn the same size as
                       the i's dot (read out as the plain name) */}
-                  <h1 className="home-intro__name" aria-label={HERO_PANEL.title}>
+                  <h1 className="home-intro__name" aria-label={NAME}>
                     <span aria-hidden="true">
                       Jennifer Yi<span className="home-intro__dot" />
                     </span>
@@ -101,38 +82,6 @@ function App() {
             </main>
           }
         />
-        {/* About: blank for now, just the name, which plays out into
-            the candy logo. The old version, to bring back:
-              <HeroScene key="about" tall play panel={HERO_PANEL} /> */}
-        <Route
-          path="/about"
-          element={
-            <main>
-              {/* the name playing out into the logo (over and over, in
-                  a grey canvas), with the same progression laid out as
-                  stills beside it */}
-              <section className="home-intro about-intro">
-                <div className="about-intro__stage">
-                  <NameToLogo label={HERO_PANEL.title} loop={2000} />
-                </div>
-                <img
-                  className="about-intro__progression"
-                  src="/brand/brand-progression.png"
-                  alt="The logo's progression: Jennifer Yi., then just its three dots, the dots in a diagonal line, the dots fused, and the candy logo"
-                />
-              </section>
-            </main>
-          }
-        />
-        {/* Playground: empty for now, for experiments and small things */}
-        <Route path="/playground" element={<main className="playground" />} />
-        <Route path="/preview/clouds" element={<CloudPreview />} />
-        <Route path="/preview/logo" element={<LogoPreview />} />
-        <Route path="/preview/works" element={<WorksPreview />} />
-        <Route path="/preview/mascot" element={<MascotPlayground />} />
-        <Route path="/preview/session" element={<SessionPreview />} />
-        <Route path="/preview/session-2" element={<SessionPreview2 />} />
-        <Route path="/preview/split" element={<SplitPreview />} />
       </Routes>
     </div>
   )
