@@ -17,84 +17,89 @@
   }
 }
 
-.hero-scene__canvas {
+/* tall: fills the whole screen at first, and the first bit of scrolling
+   curls it in to a rounded card, 90% of the screen's height and centred in
+   it. --curl (0 = full screen, 1 = the card) is set by HeroScene as you
+   scroll; the scene keeps its full size and is just clipped to the card,
+   so nothing in it has to be redrawn at a new size. Taken out of the page's
+   flow so it can sit up behind the header, and it fits the screen, so the
+   page never scrolls */
+.hero-scene--tall {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: pan-y;
+  height: 100vh;
+  margin: 0;
+  border-radius: 0;
+  /* always 80% of the screen's height, with a white band (--hero-band,
+     10vh) above and below; the sides start at the screen's edges and close
+     in to the same gap as it curls in to the card, so it's even all round.
+     Square corners */
+  /* and then (NAME_BESIDE) its right side closes in further, --shrink 0 to
+     1, till it's just the left half, leaving the right for the name */
+  clip-path: inset(
+    var(--hero-band)
+      calc(var(--hero-side) * var(--curl, 0) + (50vw - var(--hero-side)) * var(--shrink, 0))
+      var(--hero-band)
+      calc(var(--hero-side) * var(--curl, 0))
+  );
 }
 
-/* day/night switch: a solid pill centred along the scene's bottom edge,
-   with a knob that slides over as the sun turns into a moon */
+/* toggle: the day/night switch - a black square in the card's bottom left
+   corner, a little way in from its edges, with a
+   white sun in it by day that turns into a moon by night. On hover it
+   flips to white, the icon going black */
 .hero-scene__switch {
   position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 76px;
-  height: 40px;
-  padding: 2px;
-  border: 1px solid rgba(20, 50, 40, 0.12);
-  border-radius: 999px;
-  background: #e6eee8;
-  box-shadow: 0 2px 8px rgba(20, 50, 40, 0.2);
+  left: calc(var(--hero-side) + 1.25rem);
+  bottom: calc(var(--hero-band) + 1.25rem);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: #111111;
+  color: #ffffff;
   cursor: pointer;
-  overflow: hidden;
-  transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.6s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.hero-scene__switch.is-night {
-  background: #1c2647;
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+.hero-scene__switch:hover {
+  background: #ffffff;
+  color: #111111;
 }
 
 .hero-scene__switch:focus-visible {
-  outline: 2px solid #111111;
-  outline-offset: 3px;
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
 }
 
-.hero-scene__switch.is-night:focus-visible {
-  outline-color: #fff6d8;
-}
-
+/* (the two icons stacked in the middle, crossing over) */
 .hero-scene__knob {
   position: relative;
-  z-index: 1;
-  display: block;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(20, 40, 40, 0.25);
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s ease, box-shadow 0.4s ease;
-}
-
-.is-night .hero-scene__knob {
-  transform: translateX(36px);
-  background: #34406b;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  width: 1.4rem;
+  height: 1.4rem;
 }
 
 .hero-scene__icon {
   position: absolute;
-  inset: 6px;
-  width: 22px;
-  height: 22px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   transition: opacity 0.3s ease, transform 0.4s ease;
 }
 
 .hero-scene__icon--sun {
-  fill: #f2b84b;
-  stroke: #f2b84b;
+  fill: currentColor;
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 .hero-scene__icon--moon {
-  fill: #fff6d8;
+  fill: currentColor;
   opacity: 0;
   transform: rotate(-40deg);
 }
@@ -106,13 +111,416 @@
 
 .is-night .hero-scene__icon--moon {
   opacity: 1;
-  transform: none;
+  transform: rotate(0);
+}
+
+.hero-scene__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: pan-y;
+}
+
+/* dreamy: soft focus, like a camera's depth of field. The sky is well out
+   of focus, the hill and house nearly sharp, and
+   the grass blurring more the nearer it is, on canvases of its own (their
+   blur is set inline from DREAM_FRONT). A blurred canvas fades out at its
+   edges, so the sky's is scaled up a touch to push that past the scene's
+   edges */
+/* (the sky's canvas is blurred by DREAM_SKY_BLUR and scaled up a touch by
+   DREAM_BACK_SCALE, both set inline, since the cells' skies match them) */
+
+.hero-scene--dreamy .hero-scene__canvas--mid {
+  filter: blur(0.4px);
+}
+
+/* NAME_BESIDE: the name on the page's white, in the right half beside the
+   shrunk scene, its top lined up with the scene's top edge. It only comes in once the scene has
+   finished shrinking (--shrink, set by HeroScene as you scroll, reaching 1;
+   --show then runs from 0 to 1 over the bit of scroll after that) */
+.hero-name {
+  --show: var(--name-in, 0);
+  position: absolute;
+  top: 0;
+  left: 50vw;
+  width: 50vw;
+  height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: var(--hero-band) var(--hero-band) 0 clamp(1.5rem, 4vw, 4rem);
+  color: var(--fg);
+  pointer-events: none;
+  opacity: var(--show);
+  transform: translateX(calc((1 - var(--show)) * 24px));
+}
+
+.hero-name__title {
+  /* (pulled up a touch, so the tops of its letters, not the line's blank
+     space above them, sit level with the scene's top edge) */
+  margin: -0.12em 0 0.75rem;
+  font-size: clamp(1.75rem, 3.6vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.hero-name__line {
+  margin: 0 0 0.6rem;
+  max-width: 32ch;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* while the tall scene is on the page the page itself never scrolls (the
+   wheel and keys move the scene instead), so no scrollbars, either way */
+html:has(.hero-scene--tall:not(.hero-scene--page)),
+body:has(.hero-scene--tall:not(.hero-scene--page)) {
+  overflow: hidden;
+}
+
+/* (the home page does scroll - pageScroll - but still without a scrollbar) */
+html:has(.hero-scene--tall),
+body:has(.hero-scene--tall) {
+  scrollbar-width: none;
+}
+
+html:has(.hero-scene--tall)::-webkit-scrollbar,
+body:has(.hero-scene--tall)::-webkit-scrollbar {
+  display: none;
+}
+
+/* NAME_BESIDE: the numbers on the scene, one for each line under the name.
+   They come in with the name (--name-in); hovering one shows its line */
+.hero-scene__numbers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: var(--name-in, 0);
+}
+
+.hero-scene__number {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.35rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.hero-scene__number:hover,
+.hero-scene__number.is-active {
+  background: #ffffff;
+  color: #111111;
+}
+
+.hero-scene__number:hover {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.hero-scene__number:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* the line showing under the name, swapped as the numbers are hovered */
+.hero-name__line {
+  animation: hero-name-line-in 0.35s ease both;
+}
+
+.hero-name__line-number {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: #999999;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes hero-name-line-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-scene__switch,
-  .hero-scene__knob,
-  .hero-scene__icon {
-    transition: none;
+  .hero-name__line {
+    animation: none;
   }
+}
+
+/* the home page: the name in a black box in the scene's top left corner */
+.hero-corner-name {
+  position: absolute;
+  /* in the scene's top left corner (riding in with the card's left edge as
+     it curls in); it opens out right and down */
+  left: calc(1.25rem + var(--hero-side) * var(--curl, 0));
+  top: calc(var(--hero-band) + 1.25rem);
+  z-index: 3;
+  /* how far the box has opened: 0 until the scene is partway curled in,
+     then out to 1 as the card finishes forming */
+  --open: clamp(0, (var(--curl, 0) - 0.35) / 0.65, 1);
+  /* just wide enough for the name when shut (the subtitle below doesn't
+     count towards this), widening out leftwards to fit the subtitle */
+  min-width: max-content;
+  width: calc(min(17.5rem, 100vw - 6rem) * var(--open));
+  /* a taller box than its words need, the words up at its top */
+  min-height: calc(19rem * var(--open));
+  box-sizing: border-box;
+  padding: 1.5rem 1.9rem 1.6rem;
+  background: #111111;
+  color: #ffffff;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* the subtitle's drawer: opens downward with the box. Its text is a fixed
+   width so it doesn't re-wrap as the box widens, just gets uncovered */
+.hero-corner-name__more {
+  contain: inline-size;
+  overflow: hidden;
+  max-height: calc(22rem * var(--open));
+  opacity: var(--open);
+}
+
+.hero-corner-name__more .hero-corner-name__sub {
+  width: calc(min(17.5rem, 100vw - 6rem) - 3.8rem);
+}
+
+.hero-corner-name__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+/* a short line about me under the name, smaller and a little dimmer */
+.hero-corner-name__sub {
+  margin: 0;
+  padding-top: 2rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.7);
+  transition: color 0.4s ease;
+}
+
+/* the last line (what I'm looking for), on a row of its own */
+.hero-corner-name__next {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+/* the @ links: the name after the @ underlined (not the @ itself) with a
+   hairline, a touch thicker on hover */
+.hero-corner-name__sub a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+/* hovering a link brings it (the @, the word and its underline) up to full
+   white */
+.hero-corner-name__sub a:hover,
+.hero-corner-name__sub a:focus-visible {
+  color: #ffffff;
+}
+
+.hero-corner-name__sub a span {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 0.5px;
+}
+
+.hero-corner-name__sub a:hover span {
+  text-decoration-thickness: 1px;
+}
+
+/* the home page: its first screen (the screen less the header, which is
+   --hero-band tall, 2.25rem at least) is the intro - my name on the left,
+   the line about me on the right, centred on each other - with the scene
+   (pageScroll, already the card) filling the rest of it. Then the work
+   grid, as the page scrolls on */
+html:has(.hero-scene--page) {
+  /* (set from the first paint, before the scene's own script sets it) */
+  --curl: 1;
+}
+
+.home-first {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--header-h));
+}
+
+.home-intro {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 28rem);
+  /* the name and the line about me centred on each other, across */
+  align-items: center;
+  gap: 2rem;
+  padding: 3.5rem var(--hero-side) 2rem;
+}
+
+.home-intro__name {
+  margin: 0;
+  font-size: clamp(2.75rem, 6vw, 5.5rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+/* the full stop: Figtree's own period is a touch bigger than the i's dot
+   (0.111em vs 0.100em across), so it's drawn at the i-dot's size, with the
+   period's spacing either side and sitting where the period's dot sits */
+.home-intro__dot {
+  display: inline-block;
+  width: 0.1em;
+  height: 0.1em;
+  margin: 0 0.053em;
+  border-radius: 50%;
+  background: currentColor;
+  position: relative;
+  bottom: -0.009em;
+}
+
+.home-intro__about {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* the links: no underline, just turning blue on hover */
+.home-intro__about a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.home-intro__about a:hover {
+  /* the header links' blue */
+  color: var(--brand);
+}
+
+/* a place I've worked: its logo, a little smaller than the text, sitting
+   on the line just before its name (and kept with it across a wrap) */
+.org {
+  white-space: nowrap;
+}
+
+.org__logo {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.28em;
+  vertical-align: -0.12em;
+  background: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+
+/* a logo that's the name itself (Carta's boxed wordmark): big enough
+   that the letters inside its box read at the text's size, and dropped so
+   they sit on the line (their baseline is 30% up from the box's bottom) */
+.org__logo--wordmark {
+  --h: 1.3em;
+  height: var(--h);
+  width: calc(var(--h) * 3840 / 1675);
+  margin: 0 0.05em;
+  vertical-align: calc(var(--h) * -0.297);
+}
+
+/* Aristotle's wordmark: its capital A the height of the text's capitals
+   (the A's 22 of the logo's 25 units tall), sitting on the line */
+.org__logo--aristotle {
+  --h: 0.8em;
+  height: var(--h);
+  width: calc(var(--h) * 129 / 25);
+  margin: 0 0.05em;
+  vertical-align: calc(var(--h) * -0.04);
+}
+
+/* the scene takes whatever height's left: it's sized to it (and drawn to
+   fit), its card running from the top of that space down to the usual
+   white band at the bottom */
+.home-hero {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.hero-scene--page {
+  height: 100%;
+  /* (square corners) */
+  clip-path: inset(0 var(--hero-side) var(--hero-band) var(--hero-side));
+}
+
+/* About Me: the animation in a grey canvas on the left, and the
+   progression stills beside it, the two the same height */
+.about-intro {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: stretch;
+  gap: 1.5rem;
+}
+
+.about-intro__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 12rem;
+  /* a soft, barely warm grey (the work tiles' grey; a deep slate at
+     night), with the name and logo in the text colour */
+  background: var(--surface);
+  color: var(--fg);
+  transition: background 0.8s ease, color 0.8s ease;
+  overflow: hidden;
+}
+
+/* the name a size that fits in the canvas */
+.about-intro__stage .home-intro__name {
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+}
+
+.about-intro__progression {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* its own shape, centred against the canvas (not stretched to it) */
+  align-self: center;
+  transition: filter 0.8s ease;
+}
+
+/* at night the strip's near-black marks flip to near-white */
+:root[data-theme='dark'] .about-intro__progression {
+  filter: invert(1);
+}
+
+/* phones: the line about me goes under the name */
+@media (max-width: 700px) {
+  .home-intro {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-top: 2rem;
+  }
+
+  .about-intro {
+    gap: 1rem;
+  }
+}
+
+.home-hero__stage {
+  position: relative;
+  height: 100%;
 }

@@ -20,10 +20,10 @@ const TILE_H = 120
 const TILE_SCALE = TILE_W / 820 // same scale for every row, so sizes compare honestly
 const TILE_RIDGE = 0.78 // where the hill line sits in each tile, from the top
 const PER_ROW = 8
-const SKY_TOP = '#4fb4ea' // matches the hero's day sky gradient
-const SKY_LOW = '#c8e9ef'
-const HILL_TOP = '#a9c98f'
-const HILL_LOW = '#7fae5e'
+const SKY_TOP = '#2a7fd8' // matches the hero's day sky gradient
+const SKY_LOW = '#b4e4f2'
+const HILL_TOP = '#adcb67' // and its ground
+const HILL_LOW = '#5f9b42'
 
 // slider ranges for each CLOUD_SHAPE setting
 const CONTROLS = [

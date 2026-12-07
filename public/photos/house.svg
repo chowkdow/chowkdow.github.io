@@ -1,26 +1,37 @@
-<svg width="238" height="180" viewBox="0 0 238 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M151.5 92.3443L186 1.80435L140.627 13.5L96.5 43.5L75 48V30.4162L37 40.2112L7 118.245L19 116.094L151.5 92.3443Z" fill="url(#paint0_linear_3174_445)"/>
-<path d="M110 21.3944V24.5L96.5 43.5L140.627 13.5L110 21.3944Z" fill="#984431"/>
-<path d="M75 30.4162V48L96.5 43.5V13.5L75 18.1739V30.4162Z" fill="#C09A63"/>
-<path d="M96.5 13.5V43.5L110 24.5V21.3944V13.5H96.5Z" fill="#90744A"/>
-<path d="M96.5 7L73.5 13.5V18.5L75 18.1739L96.5 13.5V7Z" fill="#CFA672"/>
-<path d="M96.5 7V13.5H110H111V7H96.5Z" fill="#9B7C55"/>
-<path d="M193 0L186 1.80435L151.5 92.3443L155.5 91.6274L159 91L183.5 25.4265L188.89 11L191.692 3.5L193 0Z" fill="#FAF3E0"/>
-<path d="M32 41.5L0 119.5L7 118.245L37 40.2112L32 41.5Z" fill="url(#paint1_linear_3174_445)"/>
-<path d="M151.5 92.3443L19 116.094V128L155.5 106V91.6274L151.5 92.3443Z" fill="#A99B83"/>
-<path d="M238 94.5L193 0L191.692 3.5L234.5 95.0526L238 94.5Z" fill="#FFF5F5"/>
-<path d="M188.89 11L206 47.7166L228.5 96L234.5 95.0526L191.692 3.5L188.89 11Z" fill="#7C705B"/>
-<path d="M40.5 132.271V163.007L65.5 159.527V128.516L40.5 132.271Z" fill="#825A1D"/>
-<path d="M155.5 162.5L19 179.5V166V135.5V128L155.5 106V115V147V162.5ZM40.5 132.271V163.007L65.5 159.527V128.516L40.5 132.271ZM87.5 156.465V125.212L112 121.533V153.055L87.5 156.465Z" fill="#E2CEAF"/>
-<path d="M87.5 125.212V156.465L112 153.055V121.533L87.5 125.212Z" fill="#825A1D"/>
-<path d="M183.5 106V160.199L206 158.349V107.5L183.5 106Z" fill="#825A1D"/>
-<path d="M183.5 25.4265L159 91L155.5 91.6274V106V115V147V162.5L183.5 160.199V106L206 107.5V158.349L228.5 156.5V106V96L206 47.7166L188.89 11L183.5 25.4265Z" fill="#997C47"/>
+<svg width="242" height="184" viewBox="0 0 242 184" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_g_3209_449)">
+<path d="M153.5 94.3443L188 3.80435L142.627 15.5L98.5 45.5L77 50V32.4162L39 42.2112L9 120.245L21 118.094L153.5 94.3443Z" fill="url(#paint0_linear_3209_449)"/>
+<path d="M112 23.3944V26.5L98.5 45.5L142.627 15.5L112 23.3944Z" fill="#984431"/>
+<path d="M77 32.4162V50L98.5 45.5V15.5L77 20.1739V32.4162Z" fill="#C09A63"/>
+<path d="M98.5 15.5V45.5L112 26.5V23.3944V15.5H98.5Z" fill="#90744A"/>
+<path d="M98.5 9L75.5 15.5V20.5L77 20.1739L98.5 15.5V9Z" fill="#CFA672"/>
+<path d="M98.5 9V15.5H112H113V9H98.5Z" fill="#9B7C55"/>
+<path d="M195 2L188 3.80435L153.5 94.3443L157.5 93.6274L161 93L185.5 27.4265L190.89 13L193.692 5.5L195 2Z" fill="#FAF3E0"/>
+<path d="M34 43.5L2 121.5L9 120.245L39 42.2112L34 43.5Z" fill="url(#paint1_linear_3209_449)"/>
+<path d="M153.5 94.3443L21 118.094V130L157.5 108V93.6274L153.5 94.3443Z" fill="#A99B83"/>
+<path d="M240 96.5L195 2L193.692 5.5L236.5 97.0526L240 96.5Z" fill="#FFF5F5"/>
+<path d="M190.89 13L208 49.7166L230.5 98L236.5 97.0526L193.692 5.5L190.89 13Z" fill="#7C705B"/>
+<path d="M42.5 134.271V165.007L67.5 161.527V130.516L42.5 134.271Z" fill="#825A1D"/>
+<path d="M157.5 164.5L21 181.5V168V137.5V130L157.5 108V117V149V164.5ZM42.5 134.271V165.007L67.5 161.527V130.516L42.5 134.271ZM89.5 158.465V127.212L114 123.533V155.055L89.5 158.465Z" fill="#E2CEAF"/>
+<path d="M89.5 127.212V158.465L114 155.055V123.533L89.5 127.212Z" fill="#825A1D"/>
+<path d="M185.5 108V162.199L208 160.349V109.5L185.5 108Z" fill="#825A1D"/>
+<path d="M185.5 27.4265L161 93L157.5 93.6274V108V117V149V164.5L185.5 162.199V108L208 109.5V160.349L230.5 158.5V108V98L208 49.7166L190.89 13L185.5 27.4265Z" fill="#997C47"/>
+</g>
 <defs>
-<linearGradient id="paint0_linear_3174_445" x1="115" y1="102.5" x2="69" y2="47.5" gradientUnits="userSpaceOnUse">
+<filter id="filter0_g_3209_449" x="0" y="0" width="242" height="183.5" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.99900001287460327 0.99900001287460327" numOctaves="3" seed="6052" />
+<feDisplacementMap in="shape" scale="4" xChannelSelector="R" yChannelSelector="G" result="displacedImage" width="100%" height="100%" />
+<feMerge result="effect1_texture_3209_449">
+<feMergeNode in="displacedImage"/>
+</feMerge>
+</filter>
+<linearGradient id="paint0_linear_3209_449" x1="117" y1="104.5" x2="71" y2="49.5" gradientUnits="userSpaceOnUse">
 <stop stop-color="#F76E4F"/>
 <stop offset="1" stop-color="#A94B36"/>
 </linearGradient>
-<linearGradient id="paint1_linear_3174_445" x1="119" y1="0" x2="119" y2="179.5" gradientUnits="userSpaceOnUse">
+<linearGradient id="paint1_linear_3209_449" x1="121" y1="2" x2="121" y2="181.5" gradientUnits="userSpaceOnUse">
 <stop stop-color="#948985"/>
 <stop offset="1" stop-color="#FAF3E0"/>
 </linearGradient>

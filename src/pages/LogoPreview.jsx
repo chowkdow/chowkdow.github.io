@@ -39,7 +39,7 @@ const FlowerTile = ({ tile }) => (
 
 const Monogram = () => (
   <svg viewBox="0 0 24 24" className="logo-svg" aria-hidden="true">
-    <text x="11.6" y="18.4" textAnchor="middle" fontFamily="Manrope, sans-serif" fontWeight="800" fontSize="15.5" fill="#111111" letterSpacing="-0.8">
+    <text x="11.6" y="18.4" textAnchor="middle" fontFamily="Figtree, sans-serif" fontWeight="800" fontSize="15.5" fill="#111111" letterSpacing="-0.8">
       JY
     </text>
     {/* the flower sits where the Y's arms meet, like a dot */}
