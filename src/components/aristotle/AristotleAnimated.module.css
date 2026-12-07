@@ -1,0 +1,633 @@
+.shadow {
+	position: absolute;
+	bottom: -1.5%;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 60%;
+	aspect-ratio: 8 / 1;
+	border-radius: 50%;
+	background: radial-gradient(
+		ellipse at center,
+		rgba(120, 90, 90, 0.5) 0%,
+		transparent 70%
+	);
+	filter: blur(4px);
+	pointer-events: none;
+}
+
+.wobbleWrapper {
+	--aristotle-wobble-duration: 700ms;
+	--aristotle-breath-duration: 1000ms;
+
+	position: relative;
+	z-index: var(--z-raised);
+	cursor: pointer;
+	user-select: none;
+	transform-origin: 50% 100%;
+}
+
+/* Prototype "celebrating" pose — a repeating happy jump. Squashes down
+   before launching, stretches tall mid-air, lands and squashes again, then
+   rests before the next one — the jump itself is compressed into the first
+   ~36% of the cycle (same shape as a standalone ~650ms jump), with the rest
+   held flat for a pause between jumps. */
+.wobbleWrapper[data-celebrating="true"] {
+	animation: celebrateBounce 1800ms ease-in-out infinite;
+}
+
+@keyframes celebrateBounce {
+	0%,
+	36%,
+	100% {
+		transform: translateY(0%) scaleX(1) scaleY(1);
+	}
+	7% {
+		transform: translateY(2%) scaleX(1.05) scaleY(0.92);
+	}
+	20% {
+		transform: translateY(-18%) scaleX(0.96) scaleY(1.06);
+	}
+	29% {
+		transform: translateY(0%) scaleX(1.03) scaleY(0.95);
+	}
+}
+
+.mascotCanvas {
+	position: relative;
+	display: block;
+	width: 100%;
+	aspect-ratio: 1655 / 1874;
+	overflow: visible;
+}
+
+.appleBody,
+.leaf {
+	position: absolute;
+	display: block;
+	height: auto;
+	pointer-events: none;
+	will-change: transform;
+}
+
+.appleBody {
+	left: 0.3%;
+	top: 20.33%;
+	width: 99.4%;
+	transform-origin: 50% 100%;
+}
+
+.leaf {
+	left: 39.9%;
+	top: 0;
+	width: 44.83%;
+	transform-origin: 0% 100%;
+}
+
+.mascotCanvas[data-breathing="true"] .appleBody {
+	animation: appleBodyBreath var(--aristotle-breath-duration) ease-in-out
+		infinite;
+}
+
+.mascotCanvas[data-breathing="true"] .leaf {
+	animation: appleLeafBreath var(--aristotle-breath-duration) ease-in-out
+		infinite;
+}
+
+.mascotCanvas[data-breathing="true"] + .eyes {
+	animation: appleEyesBreath var(--aristotle-breath-duration) ease-in-out
+		infinite;
+}
+
+/* "Sleeping" gets its own slower, deeper breath (not tied to the `breathe`
+   prop/--aristotle-breath-duration) — heavy, obvious breathing is the
+   clearest visual cue for sleep, more than the closed eyes alone. */
+.mascotCanvas[data-sleeping="true"] .appleBody {
+	animation: appleBodyBreathSleep 2600ms ease-in-out infinite;
+}
+
+.mascotCanvas[data-sleeping="true"] .leaf {
+	animation: appleLeafBreathSleep 2600ms ease-in-out infinite;
+}
+
+.mascotCanvas[data-sleeping="true"] + .eyes {
+	animation: appleEyesBreathSleep 2600ms ease-in-out infinite;
+}
+
+/* Eyes overlay covering the apple image. The image sets the box; the overlay
+   stretches to match it and shares the apple's aspect ratio + xMidYMid meet. */
+.eyes {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	transform-origin: 50% 100%;
+}
+
+/* Apple layers, eyes, and shadow stay hidden until the body and leaf have
+   loaded, then all fade in together as one mascot. */
+.hiddenUntilLoaded {
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity 0.2s ease-out;
+}
+
+.hiddenUntilLoaded[data-loaded="true"] {
+	opacity: 1;
+	visibility: visible;
+}
+
+/* .wobbleWrapper.wobble (not just .wobble) so its specificity (0,2,0) ties
+   .wobbleWrapper[data-celebrating="true"] above instead of losing to it —
+   otherwise a click during "celebrating" would never show the click-wobble
+   at all, since the bounce would always win the `animation` property. */
+.wobbleWrapper.wobble {
+	animation: wobble var(--aristotle-wobble-duration) ease-out;
+}
+
+/* Prototype "thinking" pose — a thought bubble trailing off the top-right of
+   the head, with a "typing…" indicator (three dots bouncing one after
+   another) inside once the cloud has popped in.
+   Artwork is one shared coordinate space (small dot, medium blob, big cloud)
+   so their relative position/scale stay locked.
+   Each piece pops in once, in sequence (dot, dot, cloud, typing dots), and
+   stays — the typing dots keep bouncing continuously afterward as the
+   ongoing "still thinking" signal, but the bubble itself doesn't repeat its
+   entrance or disappear on its own; it unmounts (and would replay on
+   remount) only when the `thinking` prop goes false. */
+.thoughtBubble {
+	position: absolute;
+	top: -8%;
+	left: 70%;
+	width: 46%;
+	pointer-events: none;
+	z-index: var(--z-raised);
+	filter: drop-shadow(0 2px 3px rgba(120, 90, 60, 0.18));
+	/* Idle drift on the same tempo as the apple's own breathing
+	   (--aristotle-breath-duration, set on .wobbleWrapper and inherited here)
+	   so the bubble reads as riding along with the apple's breath rather
+	   than floating on its own separate clock. */
+	animation: thoughtBubbleFloat var(--aristotle-breath-duration) ease-in-out
+		infinite;
+}
+
+@keyframes thoughtBubbleFloat {
+	0%,
+	100% {
+		transform: translateY(0.75%);
+	}
+	50% {
+		transform: translateY(-0.35%);
+	}
+}
+
+.thoughtDotSmall,
+.thoughtDotMedium,
+.thoughtCloud {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation-name: bubblePop;
+	animation-duration: 480ms;
+	animation-timing-function: ease-out;
+	animation-fill-mode: both;
+	animation-iteration-count: 1;
+}
+
+.thoughtDotSmall {
+	animation-delay: 0ms;
+}
+
+.thoughtDotMedium {
+	animation-delay: 220ms;
+}
+
+.thoughtCloud {
+	animation-delay: 440ms;
+}
+
+@keyframes bubblePop {
+	0% {
+		opacity: 0;
+		transform: scale(0);
+	}
+	65% {
+		opacity: 1;
+		transform: scale(1.15);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+/* The three typing dots snap straight to full size instead of growing from
+   nothing — no scale tween, just an instant appear once the delay elapses
+   (a single-frame flip via `steps(1)` rather than an eased fade). */
+.thoughtTypingDots {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation-name: bubbleSnap;
+	animation-duration: 1ms;
+	animation-timing-function: steps(1, jump-end);
+	animation-fill-mode: both;
+	animation-iteration-count: 1;
+	animation-delay: 700ms;
+}
+
+@keyframes bubbleSnap {
+	0% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 1;
+	}
+}
+
+/* Each dot's up/down bounce is its own always-running infinite animation,
+   staggered so they wave 1-2-3 like a chat "typing…" indicator. It targets
+   `translate` (the standalone property) rather than `transform`, since the
+   parent .thoughtTypingDots is already animating `transform: scale(...)` for
+   its pop in/out — a CSS animation on one element can drive `transform` OR
+   the standalone transform properties without them fighting each other, but
+   two animations both targeting `transform` on the same element would just
+   have the later one win. */
+/* Bounce occupies only the first ~19% of the (long) period, so the dots sit
+   still together for the remaining ~81% before the next wave — a clear
+   pause between loops instead of one dot always mid-bounce. */
+.typingDot {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: typingBounce 1600ms ease-in-out infinite;
+}
+
+.typingDot:nth-child(1) {
+	animation-delay: 0ms;
+}
+
+.typingDot:nth-child(2) {
+	animation-delay: 180ms;
+}
+
+.typingDot:nth-child(3) {
+	animation-delay: 360ms;
+}
+
+@keyframes typingBounce {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+	9% {
+		translate: 0 -28px;
+	}
+	19% {
+		translate: 0 0;
+	}
+}
+
+/* Prototype "drawing" pose — marker floats beside the apple near where the
+   eyes are aimed (see DRAWING_ANGLE). */
+.marker {
+	position: absolute;
+	top: 38%;
+	right: -18%;
+	width: 22%;
+	height: auto;
+	pointer-events: none;
+	z-index: var(--z-raised);
+	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+	animation: markerFloatTipUp var(--aristotle-breath-duration) ease-in-out
+		infinite;
+}
+
+/* 172deg = 180 - 8: a rotation (not scaleY mirror) so the tip points up
+   without mirroring the chiseled tip onto the wrong side; -8 leans it away
+   from the apple instead of back toward the leaf. */
+@keyframes markerFloatTipUp {
+	0%,
+	100% {
+		transform: translateY(0.75%) rotate(172deg);
+	}
+	50% {
+		transform: translateY(-4%) rotate(172deg);
+	}
+}
+
+/* Prototype "writing" pose — pencil held lower than the marker, with a
+   stroke-like jitter (penWrite) rather than a float, since it's meant to
+   read as touching a page. */
+.pen {
+	position: absolute;
+	top: 62%;
+	right: -4%;
+	width: 30%;
+	height: auto;
+	pointer-events: none;
+	z-index: var(--z-raised);
+	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+	animation: penWrite 950ms ease-in-out infinite;
+}
+
+/* Two stops, not four — ease-in-out decelerates at every keyframe, so more
+   stops reads as pausing repeatedly instead of one smooth back-and-forth. */
+@keyframes penWrite {
+	0%,
+	100% {
+		transform: translate(-1.2%, 0.4%) rotate(11deg);
+	}
+	50% {
+		transform: translate(1.2%, -0.4%) rotate(17deg);
+	}
+}
+
+/* Prototype "reading" pose — open book held centered below the face,
+   matching the downward reading gaze (see READING_BASE_ANGLE). */
+.book {
+	position: absolute;
+	top: 76%;
+	left: 50%;
+	width: 62%;
+	height: auto;
+	transform: translateX(-50%);
+	pointer-events: none;
+	z-index: var(--z-raised);
+	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+	animation: bookSway var(--aristotle-breath-duration) ease-in-out infinite;
+}
+
+@keyframes bookSway {
+	0%,
+	100% {
+		transform: translateX(-50%) translateY(0.5%);
+	}
+	50% {
+		transform: translateX(-50%) translateY(-1.5%);
+	}
+}
+
+/* Prototype "sleeping" pose — two "Z"s beside the head, each drifting up and
+   fading in/out on its own loop, staggered so they cascade rather than pulse
+   together. */
+/* aspect-ratio gives this an actual height — without it, an absolutely
+   positioned container whose only children are themselves absolutely
+   positioned collapses to zero height, and every %-based `top` below
+   resolves against that zero rather than the intended box. */
+.zzz {
+	position: absolute;
+	top: 2%;
+	left: 90%;
+	width: 16%;
+	aspect-ratio: 1 / 1.1;
+	pointer-events: none;
+	z-index: var(--z-raised);
+	/* Same keyframe/duration as the sleeping apple's own breathing
+	   (appleEyesBreathSleep) so the Zs bob along with it — a transform here
+	   on the container composes fine with zzzFloat's transform on the
+	   children below, since parent/child transforms multiply rather than
+	   overriding one another. */
+	animation: appleEyesBreathSleep 2600ms ease-in-out infinite;
+}
+
+.zzzShape {
+	position: absolute;
+	height: auto;
+	/* backwards: without it, .zzzBig's animation-delay leaves it at its
+	   default (visible) state for the delay period instead of the 0%
+	   keyframe's opacity: 0 — so it'd show up immediately, delay or not. */
+	animation: zzzFloat 3600ms ease-in-out infinite backwards;
+}
+
+.zzzBig {
+	top: 0;
+	left: 22%;
+	width: 60%;
+	animation-delay: 400ms;
+}
+
+.zzzSmall {
+	top: 76%;
+	left: -16%;
+	width: 30%;
+}
+
+@keyframes zzzFloat {
+	0% {
+		opacity: 0;
+		transform: translateY(6%);
+	}
+	6% {
+		opacity: 1;
+		transform: translateY(0%);
+	}
+	70% {
+		opacity: 1;
+		transform: translateY(-4%);
+	}
+	100% {
+		opacity: 0;
+		transform: translateY(-10%);
+	}
+}
+
+/* Prototype "celebrating" pose — small confetti pieces falling behind the
+   apple, spread out and looping (not a one-shot burst like
+   TutorSessionGoalCelebration's canvas-confetti). Position/color/delay come
+   from CSS custom properties set per-piece in CELEBRATE_PIECES.
+   No z-index here (unlike most overlays in this file): leaving it at auto
+   means it stacks below .wobbleWrapper's explicit z-index regardless of DOM
+   order, so the pieces read as falling behind the apple. */
+.confetti {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* left/top (not transform: translate) place each piece, since percentages
+   in a translate() resolve against the *element's own* tiny box rather than
+   this container — every piece would only move by a few px and end up
+   clumped together instead of spread across the apple's full area. */
+.confettiPiece {
+	position: absolute;
+	left: var(--piece-x);
+	top: var(--piece-y);
+	width: 18px;
+	height: 24px;
+	background: var(--piece-color);
+	border-radius: 3px;
+	opacity: 0;
+	animation: confettiTwinkle 1300ms linear infinite backwards;
+	animation-delay: var(--piece-delay);
+}
+
+/* Falls (positive Y) a good distance before fading, rather than floating
+   upward like the thought bubble/Zzz do, or fading right where it appears.
+   `linear` (not ease-in) plus a single 10%->100% transform segment keeps the
+   fall at a constant speed the whole way — opacity gets its own separate
+   keyframe stops (92%/100%) for a quick fade at the very end, without
+   disturbing that segment: a property left unset at a given percentage just
+   keeps interpolating between its own nearest defined stops. */
+@keyframes confettiTwinkle {
+	0% {
+		opacity: 0;
+		transform: translate(-50%, -50%) rotate(var(--piece-rotation)) scale(0.5);
+	}
+	10% {
+		opacity: 1;
+		transform: translate(-50%, -50%) rotate(var(--piece-rotation)) scale(1);
+	}
+	92% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translate(-50%, calc(-50% + 140px))
+			rotate(calc(var(--piece-rotation) + 90deg)) scale(0.85);
+	}
+}
+
+@keyframes wobble {
+	0% {
+		transform: rotate(0deg);
+	}
+	15% {
+		transform: rotate(-3deg);
+	}
+	35% {
+		transform: rotate(3deg);
+	}
+	55% {
+		transform: rotate(-2deg);
+	}
+	75% {
+		transform: rotate(1deg);
+	}
+	100% {
+		transform: rotate(0deg);
+	}
+}
+
+@keyframes appleBodyBreath {
+	0%,
+	100% {
+		transform: scaleX(1.01) scaleY(0.988);
+	}
+	50% {
+		transform: scaleX(0.998) scaleY(1.006);
+	}
+}
+
+@keyframes appleLeafBreath {
+	0%,
+	100% {
+		transform: translate(-0.4%, 8%) rotate(-1.8deg);
+	}
+	50% {
+		transform: translate(0.3%, -1%) rotate(1.8deg);
+	}
+}
+
+@keyframes appleEyesBreath {
+	0%,
+	100% {
+		transform: translateY(0.75%);
+	}
+	50% {
+		transform: translateY(-0.35%);
+	}
+}
+
+/* Same shapes as the default breath above, just a bigger swing. */
+@keyframes appleBodyBreathSleep {
+	0%,
+	100% {
+		transform: scaleX(1.02) scaleY(0.975);
+	}
+	50% {
+		transform: scaleX(0.99) scaleY(1.013);
+	}
+}
+
+@keyframes appleLeafBreathSleep {
+	0%,
+	100% {
+		transform: translate(-0.6%, 12%) rotate(-2.6deg);
+	}
+	50% {
+		transform: translate(0.45%, -1.5%) rotate(2.6deg);
+	}
+}
+
+@keyframes appleEyesBreathSleep {
+	0%,
+	100% {
+		transform: translateY(1.1%);
+	}
+	50% {
+		transform: translateY(-0.5%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.appleBody,
+	.leaf,
+	.eyes,
+	.wobbleWrapper,
+	.thoughtBubble,
+	.thoughtDotSmall,
+	.thoughtDotMedium,
+	.thoughtCloud,
+	.thoughtTypingDots,
+	.typingDot,
+	.marker,
+	.pen,
+	.book,
+	.zzz,
+	.zzzShape,
+	.confettiPiece {
+		animation: none;
+	}
+
+	/* The bare selectors above lose to these attribute-qualified rules on
+	   specificity alone (0,3,0 / 0,2,0 vs 0,1,0), regardless of source
+	   order, so celebrating/sleeping would otherwise keep animating under
+	   reduced motion. Matching selectors here restores the override. */
+	.wobbleWrapper[data-celebrating="true"],
+	.mascotCanvas[data-sleeping="true"] .appleBody,
+	.mascotCanvas[data-sleeping="true"] .leaf,
+	.mascotCanvas[data-sleeping="true"] + .eyes {
+		animation: none;
+	}
+}
+
+/* A pose's prop (thought bubble, book, pencil, marker) eases in when it
+   appears and fades away before the next one comes, rather than popping.
+   Uses the separate `scale` property so it doesn't fight each prop's own
+   transform animation (its sway, float or writing motion). */
+.prop {
+	opacity: 1;
+	scale: 1;
+	transition:
+		opacity 260ms ease,
+		scale 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@starting-style {
+	.prop {
+		opacity: 0;
+		scale: 0.85;
+	}
+}
+
+.prop[data-leaving="true"] {
+	opacity: 0;
+	scale: 0.9;
+	transition:
+		opacity 260ms ease,
+		scale 260ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.prop {
+		transition: none;
+	}
+}
