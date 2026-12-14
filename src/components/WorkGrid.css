@@ -1,32 +1,65 @@
-/* the home page's work and playground, under the hero, on a 12 column grid
-   whose sides line up with the hero card's (--hero-side in from the page
-   edges). Each project: a box (its image, video or live scene) with a line
-   saying what it was under it and its labels across from that */
+/* the home page's work and playground: each a heading over one even grid,
+   four square boxes across (two on narrow screens), its sides lining up
+   with the intro's (--hero-side in from the page edges) */
 .work-grid {
   /* the boxes' light neutral grey, so what's set in them does the talking */
   --tile: #f6f6f6;
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  /* rows as tall as their tiles, which line up along their tops */
-  grid-auto-rows: auto;
-  align-items: start;
-  /* the space between boxes: a little more down (room under each one's
-     line) than across */
-  gap: 2.5rem 1rem;
+  --gap: 1rem;
+  margin-bottom: 4rem;
   padding: 0 var(--hero-side) var(--hero-band);
   /* the header's links scroll to a section's top: stop just under the
      header, with a little room, not hidden behind it */
   scroll-margin-top: calc(var(--header-h) + 1.5rem);
 }
 
+.work-grid__tabs {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* each word: a light grey, the one showing dark (its comma with it) */
+.work-grid__tab {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: color-mix(in srgb, var(--fg) 22%, transparent);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.work-grid__tab:hover {
+  color: color-mix(in srgb, var(--fg) 45%, transparent);
+}
+
+.work-grid__tab[aria-pressed='true'] {
+  color: var(--fg);
+}
+
+.work-grid__tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* About, shown under the line: already inside the grid's sides */
+.work-grid .about-section {
+  padding: 0;
+}
+
+.work-grid__boxes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* (more room between rows, for the titles) */
+  gap: 2rem var(--gap);
+}
+
 /* at night: the grey, in the dark */
 :root[data-theme='dark'] .work-grid {
   --tile: #161a29;
-}
-
-.work-grid__item {
-  display: flex;
-  flex-direction: column;
 }
 
 /* the box: its shape set by its aspect-ratio below. No outline, and
@@ -67,97 +100,34 @@ video.work-grid__image {
   transform: none;
 }
 
-/* the title, with its labels across from it on the right */
-.work-grid__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.75rem;
+/* (fade: true) a whole wide video whose edges aren't one flat colour: its
+   top and bottom faded out, so it melts into the colour filling the box
+   above and below it rather than ending in a hard line */
+.work-grid__tile--fade video.work-grid__image {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 22%, #000 34%, #000 66%, transparent 78%);
+  mask-image: linear-gradient(to bottom, transparent 22%, #000 34%, #000 66%, transparent 78%);
 }
 
-.work-grid__title {
-  /* one line: if it doesn't fit beside the labels, it's cut off with an
-     ellipsis rather than wrapping */
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.3;
-}
-
-/* the labels: little black rectangles (square corners) with white type,
-   set across from the title - flipping to light on dark at night */
-.work-grid__tags {
-  display: flex;
-  flex-shrink: 0;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  align-self: center;
-}
-
-.work-grid__tag {
-  padding: 0.3rem 0.7rem;
-  background: var(--fg);
-  font-size: 0.75rem;
-  line-height: 1.3;
-  color: var(--bg);
-  white-space: nowrap;
-}
-
-/* the work: rows of two, a wide box and a narrow one, swapping sides each
-   row (as on adityad.as). The wide one's a little taller than the narrow
-   one beside it - their tops line up, their bottoms don't:
-   [ 1 Carta Wrapped     ][ 2 mascot  ]
-   [                     ]
-   [ 3 Hamming ][ 4 BDC                ]
-               [                       ] */
-.work-grid__item--1 { grid-column: 1 / 8; grid-row: 1; }
-.work-grid__item--2 { grid-column: 8 / 13; grid-row: 1; }
-.work-grid__item--3 { grid-column: 1 / 6; grid-row: 2; }
-.work-grid__item--4 { grid-column: 6 / 13; grid-row: 2; }
-
-/* wide boxes 16:9, narrow ones 3:2 at their narrower width - so the
-   narrow one comes out a bit shorter */
-.work-grid__item--1 .work-grid__tile,
-.work-grid__item--4 .work-grid__tile { aspect-ratio: 16 / 9; }
-.work-grid__item--2 .work-grid__tile,
-.work-grid__item--3 .work-grid__tile { aspect-ratio: 3 / 2; }
-
-/* the playground: four across, every box the same width but a different
-   shape - their tops in line and their bottoms not (like a row of
-   prints pinned up), and their lines can run onto two lines */
-.work-grid--playground .work-grid__item {
-  /* (none of the work's set places above - they just flow in order) */
-  grid-column: span 3;
-  grid-row: auto;
-}
-
-.work-grid--playground .work-grid__tile {
+.work-grid__small .work-grid__tile {
   aspect-ratio: 1 / 1;
 }
 
-/* each one's shape is set in WorkGrid.jsx (shape: 'tall' 4:5, 'wide'
-   4:3 or 'landscape' 16:10) to suit what's in it - square otherwise */
-.work-grid--playground .work-grid__item--tall .work-grid__tile {
-  aspect-ratio: 4 / 5;
+/* a box two wide (wide: true): as tall as the square ones beside it -
+   a quarter of the row, less its gaps (half, when there are two a row) */
+.work-grid__boxes {
+  container-type: inline-size;
 }
-
-.work-grid--playground .work-grid__item--wide .work-grid__tile {
-  aspect-ratio: 4 / 3;
+.work-grid__small--wide {
+  grid-column: span 2;
 }
-
-.work-grid--playground .work-grid__item--landscape .work-grid__tile {
-  aspect-ratio: 16 / 10;
+.work-grid__small--wide .work-grid__tile {
+  aspect-ratio: auto;
+  height: calc((100cqw - 3 * var(--gap)) / 4);
 }
-
-.work-grid--playground .work-grid__title {
-  white-space: normal;
+@media (max-width: 900px) {
+  .work-grid__small--wide .work-grid__tile {
+    height: calc((100cqw - var(--gap)) / 2);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -166,20 +136,145 @@ video.work-grid__image {
   }
 }
 
-/* phones: one tile a row, full width, every box 16:9 */
-@media (max-width: 700px) {
-  .work-grid {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-    padding: 0 var(--gutter) var(--gutter);
+/* narrower screens: two across */
+@media (max-width: 900px) {
+  .work-grid__boxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .work-grid__item[class*='work-grid__item--'] {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
+/* each box is a link to its case study, filling the box */
+.work-grid__link {
+  display: block;
+  color: inherit;
+}
 
-  .work-grid__item[class*='work-grid__item--'] .work-grid__tile {
-    aspect-ratio: 16 / 9;
+/* under each box: the short name on the left with its labels across from
+   it on the right (wrapping under it when there's no room), then a line
+   about it in grey */
+.work-grid__caption {
+  margin-top: 0.85rem;
+}
+
+.work-grid__caption-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+}
+
+.work-grid__name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+/* the labels: small, a light grey box with grey type */
+.work-grid__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-grid__tag {
+  padding: 0.2rem 0.5rem;
+  background: var(--tile);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* "Try it!": dark grey, with white words */
+.work-grid__tag--try {
+  background: #4a4a4d;
+  color: #fff;
+}
+
+.work-grid__blurb {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* (bleed: 'right') an image shown big, starting a little in from the
+   box's left and centred top to bottom, running off the right edge */
+.work-grid__tile img.work-grid__image--bleed-right {
+  left: 14%;
+  width: 104%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* (hoverImage) the second picture, hidden until the mouse is over its box */
+.work-grid__tile img.work-grid__image--hover {
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.work-grid__small:hover .work-grid__image--hover {
+  opacity: 1;
+}
+.work-grid__tile img.work-grid__image--base {
+  transition: opacity 0.25s ease;
+}
+.work-grid__small:hover .work-grid__image--base {
+  opacity: 0;
+}
+
+/* what's under the line eases in whenever it's picked (and on load): each
+   card rising a little and fading in, one after the next along the rows */
+.work-grid__boxes > *,
+.work-grid .about-section {
+  animation: work-grid-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.work-grid__boxes > :nth-child(2) { animation-delay: 60ms; }
+.work-grid__boxes > :nth-child(3) { animation-delay: 120ms; }
+.work-grid__boxes > :nth-child(4) { animation-delay: 180ms; }
+.work-grid__boxes > :nth-child(5) { animation-delay: 240ms; }
+.work-grid__boxes > :nth-child(6) { animation-delay: 300ms; }
+.work-grid__boxes > :nth-child(7) { animation-delay: 360ms; }
+.work-grid__boxes > :nth-child(8) { animation-delay: 420ms; }
+.work-grid__boxes > :nth-child(n + 9) { animation-delay: 480ms; }
+
+@keyframes work-grid-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
   }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-grid__boxes > *,
+  .work-grid .about-section {
+    animation: none;
+  }
+}
+
+/* a box that links to another site: an arrow out at the right end of its
+   line */
+.work-grid__blurb:has(.work-grid__external) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.work-grid__external {
+  flex: none;
+  /* (level with the middle of the lowercase letters, which sit a touch
+     below the middle of the line) */
+  position: relative;
+  top: 0.08em;
 }

@@ -1,0 +1,137 @@
+.mascot2-bob {
+  --mascot2-size: 220px;
+  width: var(--mascot2-size);
+  height: var(--mascot2-size);
+  animation-name: mascot2-idle-bob;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-duration: var(--mascot2-bob-duration, 1.6s);
+  animation-delay: var(--mascot2-bob-delay, 0s);
+}
+
+.mascot2 {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation-name: mascot2-bounce, mascot2-squash;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-duration: var(--mascot2-bounce-duration, 3.6s);
+  animation-delay: var(--mascot2-bounce-delay, 0s);
+  transform-origin: bottom center;
+}
+
+.mascot2__body {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mascot2__face {
+  position: absolute;
+  inset: 0;
+}
+
+.mascot2-bob--paused .mascot2,
+.mascot2-bob--paused .mascot2__eye {
+  animation-play-state: paused;
+}
+
+.mascot2-bob--no-bob {
+  animation: none;
+}
+
+.mascot2__eyes {
+  position: absolute;
+  left: 36.3%;
+  top: 46.9%;
+  width: 26.75%;
+  overflow: visible;
+}
+
+.mascot2__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: mascot2-blink;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-duration: var(--mascot2-blink-duration, 3.6s);
+  animation-delay: var(--mascot2-blink-delay, 0s);
+}
+
+.mascot2__mouth {
+  position: absolute;
+  left: 43.3%;
+  top: 53.1%;
+  width: 12.75%;
+  overflow: visible;
+}
+
+@keyframes mascot2-idle-bob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes mascot2-bounce {
+  0%, 10% {
+    transform: translateY(0);
+  }
+  14% {
+    transform: translateY(-4px);
+  }
+  18%, 40% {
+    transform: translateY(0);
+  }
+  44% {
+    transform: translateY(-4px);
+  }
+  48%, 70% {
+    transform: translateY(0);
+  }
+  74% {
+    transform: translateY(-2px);
+  }
+  78%, 100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes mascot2-squash {
+  0%, 10% {
+    scale: 1 1;
+  }
+  14% {
+    scale: 1.02 0.97;
+  }
+  18%, 40% {
+    scale: 0.985 1.02;
+  }
+  44% {
+    scale: 1.02 0.97;
+  }
+  48%, 70% {
+    scale: 0.985 1.02;
+  }
+  74% {
+    scale: 1.005 1.01;
+  }
+  78%, 100% {
+    scale: 1 1;
+  }
+}
+
+@keyframes mascot2-blink {
+  0%, 66%, 100% {
+    transform: scaleY(1);
+  }
+  69% {
+    transform: scaleY(0.1);
+  }
+  72.5% {
+    transform: scaleY(1);
+  }
+}

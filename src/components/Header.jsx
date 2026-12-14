@@ -1,11 +1,7 @@
-import { useEffect } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLayoutEffect } from 'react'
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { EMAIL, LINKEDIN_URL, RESUME_URL } from '../contact.js'
 import './Header.css'
-
-// ---------- fill these in ----------
-const LINKEDIN_URL = 'https://www.linkedin.com/in/YOUR-PROFILE'
-const EMAIL = 'you@example.com'
-const RESUME_URL = '/resume.pdf' // drop the file into public/ under this name
 
 // one mark for every link in the header, revealed beside it on hover: a
 // tiny candy (the logo), rolling in as it appears
@@ -31,37 +27,50 @@ export function HeaderLinks() {
   )
 }
 
-// a link to a section of the home page (#work, #playground): glides down to
+// a link to a section of the home page (#work, #about): glides down to
 // it if you're on the home page already, otherwise goes home and then down
-function SectionLink({ id, children }) {
+// (the footer uses it too, with its own className)
+export function SectionLink({ id, className = 'header__link header__button', children }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  // (setting the address picks that part of the grid; the header then
+  // glides down to it - straight there if coming from another page)
   const onClick = (e) => {
     e.preventDefault()
-    if (pathname === '/') scrollToSection(id)
-    else navigate(`/#${id}`)
+    navigate(`/#${id}`, { replace: pathname === '/', state: { smooth: pathname === '/' } })
   }
   return (
-    <a href={`/#${id}`} className="header__link header__button" onClick={onClick}>
+    <a href={`/#${id}`} className={className} onClick={onClick}>
       {children}
     </a>
   )
 }
 
-function scrollToSection(id) {
+// (gliding when already on the page; straight there, `instant`, when
+// arriving from another one - no long glide down from the top)
+// (work, playground and about all live in the one grid, under its line of
+// words, so they all go to it)
+function scrollToSection(id, instant = false) {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  if (['work', 'playground', 'about'].includes(id)) id = 'work'
+  document.getElementById(id)?.scrollIntoView({ behavior: reduce || instant ? 'auto' : 'smooth', block: 'start' })
 }
 
 export default function Header() {
-  // arriving on the home page with #work or #playground (from another page,
-  // or a shared link): once it's drawn, go down to that section
-  const { pathname, hash } = useLocation()
-  useEffect(() => {
-    if (pathname !== '/' || !hash) return
-    const timer = setTimeout(() => scrollToSection(hash.slice(1)), 50)
-    return () => clearTimeout(timer)
-  }, [pathname, hash])
+  // arriving on the home page with #work or #about (from another page,
+  // or a shared link): once it's drawn, go straight to that section -
+  // unless it's a step back, when the home page puts you back where you
+  // were itself (HomeScrollMemory in App.jsx)
+  const { pathname, hash, state, key } = useLocation()
+  const navigationType = useNavigationType()
+  // (before it's drawn, so it never shows the top of the page first)
+  useLayoutEffect(() => {
+    // (not when the line of words swapped what's showing in place)
+    if (pathname !== '/' || !hash || navigationType === 'POP' || state?.stay) return
+    scrollToSection(hash.slice(1), !state?.smooth)
+    // (`key`: a fresh click on the same link glides there again)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname, hash, navigationType, key])
 
   return (
     <header className="header">

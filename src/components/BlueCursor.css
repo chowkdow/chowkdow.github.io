@@ -1,4 +1,4 @@
-/* the browser's own pointer hidden everywhere while the blue one's on */
+/* the browser's own pointer hidden everywhere while this one's on */
 .has-blue-cursor,
 .has-blue-cursor * {
   cursor: none !important;
@@ -7,6 +7,8 @@
 /* moved to the pointer (by BlueCursor.jsx); everything inside is placed
    from that point */
 .blue-cursor {
+  /* its colour: a soft mid grey (the arrow, and its label's fill) */
+  --cursor-grey: #6e6e73;
   position: fixed;
   top: 0;
   left: 0;
@@ -29,8 +31,8 @@
   filter: drop-shadow(0 1px 1.5px rgba(15, 23, 42, 0.22));
 }
 
-/* the words: a blue label (square, like the tiles' labels) just below and to the right of the arrow,
-   popping out from its corner */
+/* the words: a grey label (square, like the tiles' labels) just below and
+   to the right of the arrow, popping out from its corner */
 .blue-cursor__label {
   position: absolute;
   left: 14px;
@@ -38,7 +40,7 @@
   padding: 0.3rem 0.7rem;
   /* square corners, like the tiles' labels */
   border-radius: 0;
-  background: var(--brand);
+  background: var(--cursor-grey);
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
   color: #fff;
   font-size: 0.75rem;

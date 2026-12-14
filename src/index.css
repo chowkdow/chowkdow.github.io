@@ -79,3 +79,21 @@ h1, h2, h3 {
   font-weight: 600;
   line-height: 1.2;
 }
+
+/* a new page fades in, rather than snapping in */
+.page-in {
+  animation: page-in 0.35s ease both;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
+}
+

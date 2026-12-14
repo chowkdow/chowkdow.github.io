@@ -126,7 +126,16 @@ export default function NameToLogo({ label = NAME, loop = 0, className = '' }) {
     const draw = (t) => {
       // (React lets go of the elements before this effect's cleanup runs, so
       // a last frame can land after they've gone - skip it)
-      if (!root.isConnected || lettersRef.current.some((el) => !el) || !periodRef.current) return
+      if (
+        !root.isConnected ||
+        lettersRef.current.some((el) => !el) ||
+        !periodRef.current ||
+        !textRef.current ||
+        !svgRef.current ||
+        !partsRef.current ||
+        !candyRef.current
+      )
+        return
       const em = parseFloat(getComputedStyle(root).fontSize)
       const letters = lettersRef.current
 

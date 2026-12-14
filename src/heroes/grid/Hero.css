@@ -1,0 +1,210 @@
+.hero {
+  width: 100%;
+  height: calc(100vh - var(--nav-height, 0px));
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: row;
+  gap: 2rem;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.hero-grid {
+  --hero-gap: 0.5rem;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.hero-box {
+  position: absolute;
+  background: #ffffff;
+  border: none;
+  border-radius: 0;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1), top 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    width 0.6s cubic-bezier(0.16, 1, 0.3, 1), height 0.6s cubic-bezier(0.16, 1, 0.3, 1), background 0.5s ease,
+    border-color 0.3s ease;
+}
+
+.hero-box--bordered {
+  border: 1px solid #e2e2e2;
+}
+
+.hero-box--bordered:hover {
+  border-color: #c9c9c9;
+}
+
+.hero-box--has-content {
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.hero-box__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-box__label {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 1.25rem;
+  color: #4a4a4a;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.hero-box__label span {
+  font-size: clamp(1rem, 9cqw, 1.4rem);
+  white-space: nowrap;
+}
+
+.hero-box__label svg {
+  width: clamp(1.2rem, 9cqw, 1.8rem);
+  height: clamp(1.2rem, 9cqw, 1.8rem);
+  flex-shrink: 0;
+  transition: color 0.3s ease;
+}
+
+.hero-box--active .hero-box__label--favourites svg {
+  color: #e0304f;
+}
+
+.hero-box__sublabel {
+  font-size: 0.9rem !important;
+  color: #7a7a7a;
+  font-weight: 400;
+  white-space: normal !important;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition-delay: 0s;
+}
+
+.hero-box--active .hero-box__sublabel {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.25s;
+}
+
+.hero-box__mascots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  overflow: hidden;
+}
+
+.hero-box__mascot {
+  position: relative;
+  height: min(55%, 6.5rem);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
+.hero-box__mascot .mascot-bob {
+  width: 100%;
+  height: 100%;
+}
+
+.hero-box__mascot--roll-off {
+  animation: hero-mascot-slide-out 0.22s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.hero-box__mascot--roll-on {
+  animation: hero-mascot-slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hero-mascot-slide-out {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-mascot-slide-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.hero-box__mascot-trinket {
+  position: absolute;
+}
+
+.hero-box__mascot-trinket--bob {
+  animation: mascot-idle-bob 1.6s ease-in-out infinite;
+}
+
+.hero-box__mascot-trinket--blue {
+  right: -12%;
+  bottom: 16%;
+  width: 15%;
+  height: 28%;
+}
+
+.hero-box__mascot-trinket--green {
+  right: -12%;
+  bottom: 18%;
+  width: 13%;
+  height: 25%;
+}
+
+.hero-box__mascot-trinket--purple {
+  right: -22%;
+  bottom: 4%;
+  width: 42%;
+  height: 45%;
+}
+
+.hero-box__mascot-trinket--yellow {
+  right: -12%;
+  bottom: 23%;
+  width: 19%;
+  height: 24%;
+}
+
+.hero-title-row {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.hero-title-row__clock {
+  color: #6b6b6b;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  color: #111111;
+}

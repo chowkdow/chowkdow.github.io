@@ -1,0 +1,481 @@
+/* a case study: one reading column down the middle (its words at a
+   comfortable measure), the big visuals reaching wider than it, and the
+   sections listed down the left edge */
+.case {
+  position: relative;
+  --column: 720px;
+  /* (the big visuals now keep to the column too) */
+  --wide: var(--column);
+  --case-muted: var(--muted);
+  padding: 5rem var(--hero-side) 9rem;
+}
+
+.case__inner {
+  max-width: var(--column);
+  margin: 0 auto;
+}
+
+/* wider than the column, centred on it, never past the page's margins */
+.case__wide {
+  position: relative;
+  left: 50%;
+  width: min(var(--wide), 100vw - 2 * var(--hero-side));
+  transform: translateX(-50%);
+}
+
+/* (and, while the section list is showing, clear of it on both sides) */
+@media (min-width: 1181px) {
+  .case__wide {
+    width: min(var(--wide), 100vw - 2 * (var(--hero-side) + 7.5rem));
+  }
+}
+
+/* ---------- the sections, down the left ---------- */
+
+/* the nav runs down the page's left the case study's full height, its
+   contents staying in view as you read - and scrolling away with the end
+   of the case study, so they never sit over the footer */
+.case__nav {
+  position: absolute;
+  top: 5rem;
+  bottom: 9rem;
+  left: var(--hero-side);
+  z-index: 1;
+  /* (the same size as each section's grey label) */
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.case__nav-inner {
+  position: sticky;
+  top: calc(var(--header-h) + 3rem);
+}
+
+.case__back {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 1.75rem;
+  background: var(--fg);
+  transition: background 0.2s ease;
+}
+
+/* (the arrow in the page's own colour - white on black by day) */
+.case__nav .case__back {
+  color: var(--bg);
+}
+
+/* hovering it: the brand blue */
+.case__nav .case__back:hover {
+  background: var(--brand);
+  color: #ffffff;
+}
+
+.case__nav ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case__nav li + li {
+  margin-top: 0.5rem;
+}
+
+.case__nav a {
+  position: relative;
+  /* the rest well faded back, so the one being read stands out */
+  color: color-mix(in srgb, var(--fg) 45%, transparent);
+  transition: color 0.2s ease;
+}
+
+.case__nav a:hover {
+  color: var(--fg);
+}
+
+/* the one being read: in full colour, a touch heavier */
+.case__nav a.is-active {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* (no room for it beside the column on narrower screens) */
+@media (max-width: 1180px) {
+  .case__nav {
+    display: none;
+  }
+}
+
+/* ---------- the top: title, summary, facts, cover ---------- */
+
+.case__title {
+  /* (the column's full width, without a lone word on the last line) */
+  text-wrap: pretty;
+  margin: 0;
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.case__summary {
+  margin: 1.25rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--case-muted);
+}
+
+.case__facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2.5rem 0 4rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.case__facts dt {
+  margin-bottom: 0.3rem;
+  color: var(--case-muted);
+}
+
+.case__facts dd {
+  margin: 0;
+}
+
+.case__fact-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* a cover shown whole (the phone video), its own colour either side */
+.case__cover.case__cover--contain img,
+.case__cover.case__cover--contain video {
+  object-fit: contain;
+}
+
+.case__cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+}
+
+.case__cover img,
+.case__cover video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* ---------- each section ---------- */
+
+.case__section {
+  padding-top: 8rem;
+  scroll-margin-top: calc(var(--header-h) - 3rem);
+}
+
+/* its small grey label, then a heading that says what happened */
+.case__label {
+  display: block;
+  margin: 0 0 0.6rem;
+  font-size: 0.875rem;
+  color: var(--case-muted);
+}
+
+.case__heading {
+  /* (the column's full width, without a lone word on the last line) */
+  text-wrap: pretty;
+  margin: 0;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+/* the blocks inside a section, evenly spaced (any margin of their own
+   at the top overridden) */
+.case__section > * + * {
+  margin-top: 2.25rem !important;
+}
+
+/* the numbers get a little more room round them, with no lines to set
+   them apart */
+.case__section > .case__stats {
+  margin-top: 3rem !important;
+  margin-bottom: 1rem;
+}
+
+/* (the label sits right over its heading, and the heading close over
+   what follows it) */
+.case__section > .case__label + .case__heading {
+  margin-top: 0 !important;
+}
+
+.case__section > .case__heading + * {
+  margin-top: 1.5rem !important;
+}
+
+.case__text p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.case__text p + p {
+  margin-top: 1rem;
+}
+
+/* a beat: its sentence, a step down from the section's heading, then the
+   details under it */
+.case__point-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.case__point-number {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--case-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* the story's turns: a small square badge (the same shape as the labels on
+   the home page's projects), solid in its kind's colour, with white words
+   on every one */
+.case__badge {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--fg);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.case__badge--problem-statement {
+  background: #2460b7;
+}
+
+.case__badge--challenge {
+  background: #d4493f;
+}
+
+.case__badge--decision {
+  background: #2f8a57;
+}
+
+.case__badge--deliverable {
+  background: #7656c4;
+}
+
+.case__point p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+.case__point p + p {
+  margin-top: 1rem;
+}
+
+/* (a run of numbered beats sits a little closer together) */
+.case__section > .case__point + .case__point {
+  margin-top: 1.75rem !important;
+}
+
+.case__point--draft .case__point-title,
+.case__point--draft p {
+  color: var(--case-muted);
+  font-style: italic;
+}
+
+/* (words still to write) */
+.case__text--draft p {
+  color: var(--case-muted);
+  font-style: italic;
+}
+
+.case__list {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.65;
+}
+
+.case__list li + li {
+  margin-top: 0.35rem;
+}
+
+/* the numbers: big, with what each one counts under it - set apart by
+   their size alone, no lines */
+.case__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+}
+
+.case__stat .case__figure {
+  margin-bottom: 1.25rem;
+}
+
+.case__stat p {
+  margin: 0;
+}
+
+/* (under a visual: the number and what it counts as one line, the same
+   size as a beat's sentence) */
+.case__stat-line {
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.case__stat-value {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.case__stat-label {
+  margin-top: 0.35rem !important;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--case-muted);
+}
+
+/* three short points side by side */
+.case__columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.case__columns h3,
+.case__steps h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.case__columns p,
+.case__steps p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--case-muted);
+}
+
+/* numbered steps, side by side, each number small and grey over its title */
+.case__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case__step-number {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--case-muted);
+}
+
+/* ---------- visuals ---------- */
+
+.case__figure {
+  margin: 0;
+}
+
+.case__visual {
+  position: relative;
+  overflow: hidden;
+  background: #f6f6f6;
+}
+
+:root[data-theme='dark'] .case__visual {
+  background: #161a29;
+}
+
+.case__visual img,
+.case__visual video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* a visual still to make: a dashed box saying what goes in it */
+.case__visual--todo {
+  display: grid;
+  place-items: center;
+  outline: 1px dashed color-mix(in srgb, var(--fg) 22%, transparent);
+  outline-offset: -1px;
+}
+
+.case__todo {
+  max-width: 34ch;
+  margin: 0;
+  padding: 1.5rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--case-muted);
+}
+
+.case__todo-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.case__caption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--case-muted);
+}
+
+/* two visuals side by side */
+.case__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+
+
+/* ---------- phones ---------- */
+
+@media (max-width: 700px) {
+  .case {
+    padding: 2rem var(--gutter) 4rem;
+  }
+
+  .case__facts,
+  .case__columns,
+  .case__steps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .case__section {
+    padding-top: 4rem;
+  }
+}

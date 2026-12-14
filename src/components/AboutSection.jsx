@@ -1,7 +1,7 @@
 import NameToLogo from './NameToLogo.jsx'
 import './AboutSection.css'
 
-// About, at the bottom of the home page under the playground: my name
+// About, shown under the home page's line of words when it's picked: my name
 // playing out into the candy logo (over and over, in a grey box) on the
 // left, and a few lines about me on the right - placeholder words for now.
 // Lines written before, to draw on:
@@ -14,12 +14,11 @@ import './AboutSection.css'
 //   way to production, across visuals, product, and systems.
 export default function AboutSection() {
   return (
-    <section id="about" className="about-section" aria-label="About">
+    <section className="about-section" aria-label="About">
       <div className="about-section__stage">
         <NameToLogo label="Jennifer Yi" loop={2000} />
       </div>
       <div className="about-section__text">
-        <h2 className="about-section__heading">About</h2>
         <p>
           A few lines about who I am and what I care about as a designer and builder - placeholder text for
           now, to be written.

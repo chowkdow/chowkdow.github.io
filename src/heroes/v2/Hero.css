@@ -1,0 +1,218 @@
+.hero2 {
+  width: calc(100% + 7rem);
+  margin-left: -3.5rem;
+  margin-right: -3.5rem;
+  height: calc(100vh - var(--nav-height, 0px));
+  padding: 2rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.hero2-grid {
+  --hero2-gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: var(--hero2-gap);
+}
+
+.hero2-col {
+  flex: 0 0 calc((100% - 5 * var(--hero2-gap)) / 6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hero2-gap);
+  min-width: 0;
+}
+
+.hero2-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hero2-gap);
+}
+
+.hero2-row {
+  display: flex;
+  gap: var(--hero2-gap);
+  min-height: 0;
+  flex-basis: 0;
+  transition: flex-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero2-row--anchored {
+  min-height: 9rem;
+}
+
+.hero2-box {
+  min-height: 0;
+  min-width: 0;
+  flex-basis: 0;
+  position: relative;
+  background: #d9d9d6;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: flex-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1), background 0.5s ease, box-shadow 0.2s ease;
+}
+
+.hero2-box:hover:not(.hero2-box-name) {
+  background-color: #cfcfcc;
+}
+
+.hero2-box--active {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.hero2-box--has-content {
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.hero2-box__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero2-box__label {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0 1.25rem;
+  color: #4a4a4a;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+.hero2-box__label span {
+  font-size: clamp(1rem, 9cqw, 1.4rem);
+  white-space: nowrap;
+}
+
+.hero2-box__label svg {
+  width: clamp(1.2rem, 9cqw, 1.8rem);
+  height: clamp(1.2rem, 9cqw, 1.8rem);
+  flex-shrink: 0;
+}
+
+.hero2-box__mascots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  overflow: hidden;
+}
+
+.hero2-box__mascot {
+  position: relative;
+  height: min(55%, 6.5rem);
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+
+.hero2-box__mascot .mascot2-bob {
+  width: 100%;
+  height: 100%;
+}
+
+.hero2-box__mascot--roll-off {
+  animation: hero2-mascot2-slide-out 0.35s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.hero2-box__mascot--roll-on {
+  animation: hero2-mascot2-slide-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hero2-mascot2-slide-out {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+
+@keyframes hero2-mascot2-slide-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.hero2-box__mascot-trinket {
+  position: absolute;
+}
+
+.hero2-box__mascot-trinket--bob {
+  animation: mascot2-idle-bob 1.6s ease-in-out infinite;
+}
+
+.hero2-box__mascot-trinket--blue {
+  right: -12%;
+  bottom: 16%;
+  width: 15%;
+  height: 28%;
+}
+
+.hero2-box__mascot-trinket--green {
+  right: -12%;
+  bottom: 18%;
+  width: 13%;
+  height: 25%;
+}
+
+.hero2-box__mascot-trinket--purple {
+  right: -22%;
+  bottom: 4%;
+  width: 42%;
+  height: 45%;
+}
+
+.hero2-box__mascot-trinket--yellow {
+  right: -12%;
+  bottom: 23%;
+  width: 19%;
+  height: 24%;
+}
+
+.hero2-box-name {
+  flex: 0 0 calc((100% - var(--hero2-gap)) / 2);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.5rem;
+  background: #1e488f;
+  border: none;
+  border-radius: 6px;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  color: #ffffff;
+  text-align: left;
+  padding: 0.5rem 2rem;
+  cursor: default;
+}

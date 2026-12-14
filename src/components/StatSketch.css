@@ -1,0 +1,13 @@
+/* fills its box: the colour, and the shapes drawn over it */
+.stat-sketch {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stat-sketch__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

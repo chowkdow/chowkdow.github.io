@@ -1,0 +1,35 @@
+.hero-clouds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-clouds__track {
+  animation-name: hero-clouds-drift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-duration: var(--duration, 12s);
+  animation-delay: var(--delay, 0s);
+  animation-play-state: paused;
+}
+
+.hero-box--active .hero-clouds__track {
+  animation-play-state: running;
+}
+
+@keyframes hero-clouds-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--travel, 760px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-clouds__track {
+    animation: none;
+  }
+}

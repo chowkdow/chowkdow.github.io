@@ -9,7 +9,7 @@ import './MascotPicker.css'
 // pick one with the swatches underneath, and the box's colour follows
 const TRINKETS = { blue: PenTrinket, green: ArrowTrinket, yellow: NoteTrinket, purple: TicketTrinket }
 const SWATCH = { blue: '#2f7ee0', green: '#379256', yellow: '#d9a824', purple: '#b74fd6' }
-const BACKGROUND = { blue: '#e4f0ff', green: '#e7f5eb', yellow: '#fff4de', purple: '#f8e9fb' }
+const BACKGROUND = { blue: '#f2f7ff', green: '#e7f5eb', yellow: '#fff4de', purple: '#f8e9fb' }
 const BLINK = {
   blue: { delay: -0.4, duration: 3.6 },
   green: { delay: -2.7, duration: 4.1 },

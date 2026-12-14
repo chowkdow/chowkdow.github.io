@@ -24,12 +24,12 @@
 .aristotle-roll__shadow {
   position: absolute;
   left: 50%;
-  bottom: -2%;
-  width: 60%;
-  aspect-ratio: 8 / 1;
+  bottom: -7%;
+  width: 115%;
+  aspect-ratio: 5 / 1;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.14), transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.22), transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {

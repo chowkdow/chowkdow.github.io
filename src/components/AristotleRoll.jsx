@@ -57,7 +57,9 @@ export default function AristotleRoll() {
 
     const frame = (now) => {
       raf = requestAnimationFrame(frame)
-      if (!shown) return
+      // (React lets go of the elements before this effect's cleanup runs,
+      // so a last frame can land after they've gone - skip it)
+      if (!shown || !rollerRef.current || !spinRef.current) return
       const t = (now - start) % LOOP_MS
 
       // which pose it's in
