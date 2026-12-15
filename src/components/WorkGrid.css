@@ -93,6 +93,24 @@ video.work-grid__image {
   transform: scale(1.15);
 }
 
+/* (corner) a small number in the box's bottom right corner, sized to the
+   box */
+.work-grid__tile {
+  container-type: inline-size;
+}
+
+.work-grid__corner {
+  position: absolute;
+  right: 6%;
+  bottom: 5%;
+  font-size: 7cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #1d1d1f;
+  pointer-events: none;
+}
+
 /* ...or (fit: 'contain') shows the whole of it, unzoomed, in the middle */
 .work-grid__tile--contain .work-grid__image {
   object-fit: contain;

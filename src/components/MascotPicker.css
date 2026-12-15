@@ -5,7 +5,162 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.4s ease;
+  overflow: hidden;
+  /* (so the studio's word can be sized to the box) */
+  container-type: size;
+}
+
+/* the studio's word (the character's name): big, heavy, widely spaced letters high on the wall,
+   pale and see-through with soft edges and a glow, like frosted glass a
+   little out of focus behind the character */
+.mascot-picker__word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12%;
+  text-align: center;
+  font-family: 'Figtree', sans-serif;
+  font-weight: 800;
+  font-size: 21cqmin;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  opacity: 0.62;
+  filter: blur(1.2px);
+  text-shadow: 0 0 18px currentColor;
+  pointer-events: none;
+  animation: mascot-picker-word 0.6s ease both;
+}
+
+/* or bigger still and well out of focus, a soft glow of letters filling
+   the wall behind it */
+.mascot-picker__word--blur {
+  /* (all lowercase: soda, pea, toast, plum) */
+  text-transform: lowercase;
+  top: 9%;
+  font-size: 30cqmin;
+  letter-spacing: 0.04em;
+  filter: blur(0.5px);
+  text-shadow: 0 0 12px currentColor;
+}
+
+/* or small in the top left corner, like a label: crisp (too small to
+   blur), still in its pale tint */
+.mascot-picker__word--corner {
+  left: 7%;
+  right: auto;
+  top: 6%;
+  text-align: left;
+  font-weight: 700;
+  font-size: 6.5cqmin;
+  letter-spacing: 0.02em;
+  filter: none;
+  text-shadow: none;
+  animation-name: mascot-picker-word-corner;
+}
+
+@keyframes mascot-picker-word-corner {
+  from { opacity: 0; }
+  to { opacity: 0.9; }
+}
+
+@keyframes mascot-picker-word {
+  from { opacity: 0; }
+  to { opacity: 0.62; }
+}
+
+/* a new name's letters all fly up into place together, coming into focus
+   as they land (the word itself just shows) */
+.mascot-picker__word:has(.mascot-picker__letter) {
+  animation: none;
+}
+
+/* (nameMotion: false) the name just fading softly over, no movement */
+.mascot-picker__word--still {
+  animation: mascot-picker-word 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+/* the last name fading out as the new one comes in */
+.mascot-picker__word--out {
+  animation: mascot-picker-word-out 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes mascot-picker-word-out {
+  from { opacity: 0.62; }
+  to { opacity: 0; }
+}
+
+.mascot-picker__letter {
+  display: inline-block;
+  animation: mascot-picker-letter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes mascot-picker-letter {
+  from {
+    opacity: 0;
+    transform: translateY(20%);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* the picked character's glow, easing in over the last one */
+/* the glows, kept in a layer of their own (so the one on top stays under
+   the name and the character) */
+.mascot-picker__rooms {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
+.mascot-picker__glow {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* (the grain over it: .grain, in index.css) */
+.mascot-picker__grain {
+  opacity: 0.55;
+}
+
+/* in the studio the grain's only a whisper, so the backdrop stays smooth */
+.mascot-picker--studio .mascot-picker__grain {
+  opacity: 0.22;
+}
+
+/* the soft shadow on the floor under its feet, which stays put while the
+   character bobs above it */
+.mascot-picker__character {
+  position: relative;
+}
+
+.mascot-picker__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 112px;
+  height: 16px;
+  margin-left: -56px;
+  border-radius: 50%;
+  opacity: 0.6;
+  filter: blur(5px);
+  transition: background-color 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  animation: mascot-picker-shadow 1.6s ease-in-out infinite;
+}
+
+/* (it tightens a touch as the character rises) */
+@keyframes mascot-picker-shadow {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(0.9); opacity: 0.48; }
+}
+
+/* the character and its swatches over the glow and grain */
+.mascot-picker__stage {
+  position: relative;
 }
 
 /* the character over its swatches, at the old hero's size, scaled (from
@@ -14,8 +169,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
   flex-shrink: 0;
+}
+
+/* the swatches' pill, low in the box, scaled from its bottom middle */
+.mascot-picker__dock {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform-origin: 50% 100%;
 }
 
 /* a new pick pops in with a little bounce */
@@ -39,7 +201,34 @@
   position: relative;
   width: 140px;
   height: 140px;
+}
+
+.mascot-picker__bob {
+  position: relative;
+  width: 140px;
+  height: 140px;
   animation: mascot-picker-bob 1.6s ease-in-out infinite;
+}
+
+/* (without pop) the last one fading out on top of the new one fading in */
+.mascot-picker .mascot-picker__out {
+  position: absolute;
+  inset: 0;
+  animation: mascot-picker-out 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.mascot-picker__in {
+  animation: mascot-picker-in 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes mascot-picker-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes mascot-picker-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes mascot-picker-bob {
@@ -56,14 +245,40 @@
 .mascot-picker .mascot-trinket--yellow { right: -14px; bottom: 26px; width: 40px; height: 36px; }
 .mascot-picker .mascot-trinket--purple { right: -28px; bottom: 10px; width: 76px; height: 81px; }
 
-/* the swatches, in a white pill */
+/* the swatches, in a white box with softly rounded corners */
 .mascot-picker__swatches {
   display: flex;
   gap: 14px;
-  padding: 10px 16px;
-  border-radius: 999px;
+  padding: 14px 22px;
+  border-radius: 20px;
   background: #fff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 24px -10px rgba(15, 23, 42, 0.26);
+}
+
+/* the game's Play button, after the swatches, in the picked character's
+   colour (easing over as the pick changes) */
+.mascot-picker__play {
+  margin-left: 6px;
+  padding: 0 16px;
+  height: 30px;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.3s ease, filter 0.15s ease, transform 0.15s ease;
+}
+
+.mascot-picker__play:hover {
+  filter: brightness(0.92);
+  transform: translateY(-1px);
+}
+
+.mascot-picker__swatches {
+  align-items: center;
 }
 
 .mascot-picker__swatch {
@@ -88,9 +303,128 @@
   box-shadow: 0 0 0 3px #fff, 0 0 0 5px #c2c2c2;
 }
 
+/* the side layout: the character standing left of the middle, and on the
+   right the swatches in a 2 by 2 grid with Start game under them - both
+   placed by their middles (the transform's set on each) */
+.mascot-picker--side .mascot-picker__stage {
+  position: absolute;
+  left: 28%;
+  top: 50%;
+  transform-origin: 50% 50%;
+}
+
+.mascot-picker--side .mascot-picker__word {
+  right: 44%;
+}
+
+.mascot-picker--side .mascot-picker__dock {
+  left: 74%;
+  top: 50%;
+  bottom: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  transform-origin: 50% 50%;
+}
+
+.mascot-picker--side .mascot-picker__swatches {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  justify-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.mascot-picker--side .mascot-picker__swatch {
+  width: 34px;
+  height: 34px;
+}
+
+.mascot-picker__play--start {
+  margin-left: 0;
+  height: 40px;
+  font-size: 15px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 24px -10px rgba(15, 23, 42, 0.3);
+}
+
+/* the arrows layout: a big bare chevron either side of the character, as
+   far out as the square box allows, level with its middle - black, like Start game */
+.mascot-picker--arrows .mascot-picker__stage {
+  position: relative;
+}
+
+.mascot-picker__arrow {
+  position: absolute;
+  top: 50%;
+  width: 48px;
+  height: 64px;
+  margin-top: -32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #000;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  opacity: 0.85;
+}
+
+.mascot-picker__arrow:hover {
+  opacity: 1;
+}
+
+/* (nudging the way it goes) */
+.mascot-picker__arrow--prev:hover {
+  transform: translateX(-3px);
+}
+
+.mascot-picker__arrow--next:hover {
+  transform: translateX(3px);
+}
+
+.mascot-picker__arrow--prev {
+  left: -90px;
+}
+
+.mascot-picker__arrow--next {
+  right: -90px;
+}
+
+/* and Start game alone at the bottom, a little wider, in black */
+.mascot-picker--arrows .mascot-picker__play--start {
+  padding: 0 28px;
+  background: #000;
+}
+
+.mascot-picker--arrows .mascot-picker__play--start:hover {
+  background: #2a2a2a;
+  filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mascot-picker__character,
-  .mascot-picker .mascot-with-trinket {
+  .mascot-picker__word,
+  .mascot-picker__letter,
+  .mascot-picker__shadow,
+  .mascot-picker .mascot-with-trinket,
+  .mascot-picker__bob,
+  .mascot-picker .mascot-picker__out,
+  .mascot-picker__in,
+  .mascot-picker__word--out {
     animation: none;
+  }
+
+  /* (no fading: the last one's simply gone) */
+  .mascot-picker .mascot-picker__out,
+  .mascot-picker__word--out {
+    display: none;
+  }
+
+  .mascot-picker__glow,
+  .mascot-picker__shadow {
+    transition: none;
   }
 }

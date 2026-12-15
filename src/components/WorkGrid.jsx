@@ -1,6 +1,6 @@
 import AristotleRoll from './AristotleRoll.jsx'
 import MascotPicker from './MascotPicker.jsx'
-import GooseGame from './GooseGame.jsx'
+import ImageRow from './ImageRow.jsx'
 import PetalGradient from './PetalGradient.jsx'
 import SoftBlocks from './SoftBlocks.jsx'
 import GreenStripes from './GreenStripes.jsx'
@@ -157,17 +157,20 @@ export const PLAYGROUND = [
     background: 'linear-gradient(#fff, #fff) center / 64% 60% no-repeat, #ebebeb',
   },
   {
-    // the coloured characters from the old home page, each with its
-    // trinket - pick one with the swatches
+    // the characters from the old home page, each with its trinket,
+    // standing in a little studio with its name (Soda, Pea, Toast, Plum) big
+    // on the wall behind it - pick one with the swatches under it and it
+    // pops in with a bounce, its name softly fading over (MascotPicker.jsx).
+    // Goose Crossing, the game they used to start, is out for now
+    // (CharacterGame.jsx and GooseGame.jsx, kept)
     slug: 'characters',
-    // its short name and one line about it, under its box
     name: 'Characters',
     blurb: 'A little family for my old portfolio',
-    // (in the playground, under the work)
     playground: true,
     title: 'A little family of characters for my old portfolio',
-    tags: ['Illustration'],
+    tags: ['Interaction'],
     Scene: MascotPicker,
+    sceneProps: { look: 'studio', showName: 'blur', pop: true, nameMotion: false },
     tryIt: true,
     // played with in its box - so the box isn't a link (see Small)
     interactive: true,
@@ -216,42 +219,6 @@ export const PLAYGROUND = [
     background: '#ebebeb',
   },
   {
-    // a little game from the old home page, playable in its box
-    slug: 'goose-crossing',
-    // its short name and one line about it, under its box
-    name: 'Goose Crossing',
-    blurb: 'A tiny game about getting to class',
-    // (in the playground, under the work)
-    playground: true,
-    title: 'Goose Crossing, a tiny game about getting to class',
-    tags: ['Game'],
-    Scene: GooseGame,
-    tryIt: true,
-    interactive: true,
-    // two boxes wide, so there's room to play
-    wide: true,
-  },
-  {
-    // an illustration: two geese seen from under the pond, swimming
-    // among bubbles and lily pads
-    slug: 'geese-underwater',
-    name: 'Geese',
-    blurb: null,
-    // (in the playground, under the work)
-    playground: true,
-    tags: ['Illustration'],
-    image: '/photos/geese-underwater.jpg',
-    alt: 'Two white geese seen from under the water, paddling among bubbles, lily pads and waterweed',
-    // two boxes wide, so it's shown whole and big: a little in from the
-    // box's top and bottom, on the Wall of Love's grey
-    wide: true,
-    fit: 'contain',
-    zoom: 0.78,
-    background: '#ebebeb',
-    // just to look at: no case study
-    interactive: true,
-  },
-  {
     // the show's logo, in white blackletter
     slug: 'fashion-for-change',
     // its short name, under its box
@@ -264,19 +231,53 @@ export const PLAYGROUND = [
     tags: ['Logo'],
     image: '/photos/fashion-for-change-logo.png',
     alt: 'The Fashion for Change logo in white blackletter',
-    // on hover, in its place: the Arcana artwork, a weeping moon over
-    // castle towers and stars, with Arcana in the same blackletter - in
-    // white, on a blue square (#0548b1), on light grey (all one
-    // opaque image, so it covers the photo)
-    hoverImage: '/photos/fashion-for-change-arcana.png',
     fit: 'contain',
-    // (white on transparent: on a blurred photo of a city at night, dimmed
-    // a little so the white reads)
-    background: "linear-gradient(rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0.25)), #222 url('/photos/fashion-for-change-bg.jpg') center / cover",
+    // (white on transparent: on a blurred photo of a city at night)
+    background: "#222 url('/photos/fashion-for-change-bg.jpg') center / cover",
   },
   {
-    // four of the pets in a grid: two tomatoes (one awake, one asleep), a
-    // pink blob with a sparkle and a black cat
+    // my name animated, on repeat: a blue gradient sky, a white flower
+    // blooming, then "Jennifer Yi" in a blue gradient on white. Shown whole,
+    // as a small screen in the middle of the box (80% of its width), the
+    // grey all round it
+    slug: 'name-animation',
+    name: 'Name Animation',
+    blurb: null,
+    playground: true,
+    tags: ['Motion'],
+    video: '/videos/name-animation.mp4',
+    fit: 'contain',
+    zoom: 0.8,
+    background: '#ebebeb',
+    // just to look at: no case study
+    interactive: true,
+  },
+  {
+    // a set of little faces in three rows: coloured circles from cross to
+    // happy, faces from frozen to on fire, and water drops filling up from
+    // empty to full - shown whole on a white panel. (Wink.jsx, the winking ball, was here before - kept for
+    // later)
+    slug: 'status-faces',
+    name: 'How Are You Feeling?',
+    blurb: null,
+    playground: true,
+    tags: ['Iconography'],
+    image: '/photos/status-faces.png',
+    alt: 'Fifteen little faces in three rows: coloured circles from cross to happy, faces from frozen to on fire, and water drops filling up from empty to full',
+    fit: 'contain',
+    zoom: 0.46,
+    // on a white panel with a margin round the grid (7% of the box on every
+    // side, a little more than Wall of Love's 5%), on the grey: the grid's
+    // 46% of the box wide and, at its shape, 32% tall
+    background: 'linear-gradient(#fff, #fff) center / 60% 46% no-repeat, #ebebeb',
+    // just to look at: no case study
+    interactive: true,
+  },
+  {
+    // three of the pets in a line across the middle of the box: the tomato,
+    // the pink blob with its sparkle and the black cat - the same size to
+    // the eye (the blob's sparkle sticks out past its body, so it's a little
+    // wider), close together (ImageRow.jsx)
     slug: 'mimo-pets',
     // its short name and one line about it, under its box
     name: 'Mimo Pets',
@@ -285,18 +286,61 @@ export const PLAYGROUND = [
     // (in the playground, under the work)
     playground: true,
     title: 'Mimo Pets',
-    tags: ['Illustration'],
-    image: '/photos/mimo-pets.png',
-    alt: 'Four little pets: a tomato awake, a tomato asleep, a pink blob with a sparkle and a black cat',
-    // shown whole in the middle
-    fit: 'contain',
-    zoom: 0.4,
-    // on a white square, on the same light grey as Wall of Love
-    background: 'linear-gradient(#fff, #fff) center / 54% 54% no-repeat, #ebebeb',
+    tags: ['Designathon'],
+    Scene: ImageRow,
+    sceneProps: {
+      // (the row's the box's full width, so these are shares of the box:
+      // bodies a fifth of it each, close together)
+      side: '0%',
+      gap: '0.4%',
+      // (in the middle of the box, up and down)
+      center: true,
+      items: [
+        { src: '/photos/mimo-tomato.png', alt: 'A tomato, awake, with big eyes', width: '20%' },
+        { src: '/photos/mimo-blob.png', alt: 'A pink blob with big eyes and a yellow sparkle', width: '21.9%' },
+        { src: '/photos/mimo-cat.png', alt: 'A little black cat with round white eyes', width: '20%' },
+      ],
+    },
+    // behind them: a soft, warm haze of mimosa puffs, a few in focus in
+    // the middle and the rest blurred to buttery yellow (photo by Tsuyoshi
+    // Kozu on Unsplash, its colour softened to 70%), filling the box. (Tried before: mimo-bg-5.jpg, a
+    // few puffs on a stem; mimo-bg-4.jpg, the fuller branch; mimo-bg-2.jpg,
+    // the blurred petals)
+    background: "#e6d6a8 url('/photos/mimo-bg-6.jpg') center / cover",
     // just to look at: no case study
     interactive: true,
   },
-
+  {
+    // an illustration: a little blue car on a curving road between clouds
+    // of pink cherry blossom - square, like its box, so it fills it
+    slug: 'blossom-road',
+    name: 'Blossom Road',
+    blurb: null,
+    // (in the playground, under the work)
+    playground: true,
+    tags: ['Illustration'],
+    image: '/photos/blossom-road.jpg',
+    alt: 'A little blue car on a curving road between clouds of pink cherry blossom, a crossing in the corner',
+    background: '#ebebeb',
+    // just to look at: no case study
+    interactive: true,
+  },
+  {
+    // an illustration: two geese seen from under the pond, swimming among
+    // bubbles and lily pads
+    slug: 'geese-underwater',
+    name: 'Under the Pond',
+    blurb: null,
+    // (in the playground, under the work)
+    playground: true,
+    tags: ['Illustration'],
+    image: '/photos/geese-pond.jpg',
+    alt: 'Two white geese seen from under the water, paddling among bubbles, lily pads and waterweed',
+    // (square, like its box, so it fills it)
+    background: '#ebebeb',
+    // just to look at: no case study
+    interactive: true,
+  },
 ]
 
 // what's in a project's box: its live scene, image or looping video
@@ -307,6 +351,14 @@ function Tile({ project }) {
       style={project.background ? { background: project.background } : undefined}
     >
       {project.Scene && <project.Scene {...project.sceneProps} />}
+      {/* (grain: fine film grain over the box's colour, under its picture) */}
+      {project.grain && <div className="grain" style={{ opacity: project.grain }} aria-hidden="true" />}
+      {/* (corner: a little number or word in the box's bottom right) */}
+      {project.corner && (
+        <span className="work-grid__corner" aria-hidden="true">
+          {project.corner}
+        </span>
+      )}
       {project.image && (
         <img
           className={`work-grid__image${project.bleed ? ` work-grid__image--bleed-${project.bleed}` : ''}${project.hoverImage ? ' work-grid__image--base' : ''}`}
@@ -314,7 +366,11 @@ function Tile({ project }) {
           alt={project.alt ?? ''}
           style={{
             objectPosition: project.position,
-            transform: project.zoom ? `scale(${project.zoom})` : undefined,
+            // (nudge: moved across, as a share of the box, before zooming)
+            transform:
+              [project.nudge && `translateX(${project.nudge})`, project.zoom && `scale(${project.zoom})`]
+                .filter(Boolean)
+                .join(' ') || undefined,
             filter: project.shadow ? 'drop-shadow(0 6px 14px rgba(0, 0, 0, 0.18))' : undefined,
           }}
         />
@@ -405,6 +461,14 @@ function Small({ project }) {
   const title = (
     <Caption name={project.name ?? project.title} blurb={project.playground ? null : project.blurb} tags={project.tags} external={project.external} tryIt={project.tryIt} />
   )
+  // (an empty box: just the grey, nothing under it)
+  if (project.empty) {
+    return (
+      <article className="work-grid__small" aria-hidden="true">
+        <div className="work-grid__tile" />
+      </article>
+    )
+  }
   // (one that goes off to its live page instead of a case study)
   if (project.external) {
     return (

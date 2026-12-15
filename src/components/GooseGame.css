@@ -1,9 +1,32 @@
-/* the game's Start / Retry button: the green character's green */
+/* the game's buttons: in the playing character's colour (set on each),
+   a touch darker on hover */
 .goose-game__button {
-  background: #379256;
-  transition: background 0.15s ease;
+  /* (buttons don't take the page's font by themselves) */
+  font-family: inherit;
+  transition: filter 0.15s ease;
 }
 
 .goose-game__button:hover {
-  background: #2c7845;
+  filter: brightness(0.9);
+}
+
+/* under it on the end screens, a quiet link back to the characters */
+.goose-game__back {
+  display: block;
+  margin: 0.4rem auto 0;
+  padding: 0.2rem 0.4rem;
+  border: none;
+  background: none;
+  color: #888;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.goose-game__back:hover {
+  color: #000;
 }

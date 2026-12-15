@@ -67,7 +67,14 @@ function buildCourse(width, groundY) {
   return { geese, school, clouds }
 }
 
-export default function DinoGame({ width = 400, height = 160, color = '#379256', runner }) {
+// autoStart: skip the Start screen and run straight away (when a
+// character's just been picked to play). onBack: a Change character link
+// on the end screens
+// room: the sky's colours, from the playing character's studio (see
+// ROOM in characters.js)
+const SKY = { wall: '#5b8ff2', mid: '#9cc0ff', pale: '#e2ecff', floor: '#f8fbff' }
+
+export default function DinoGame({ width = 400, height = 160, color = '#379256', runner, autoStart = false, onBack, room = SKY }) {
   const canvasRef = useRef(null)
   const runnerRef = useRef(null)
   const gooseRefs = useRef([])
@@ -104,6 +111,10 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
     }
 
     resetState()
+    if (autoStart) {
+      stateRef.current.phase = 'running'
+      setPhase('running')
+    }
 
     function setLivePhase(next) {
       const s = stateRef.current
@@ -151,24 +162,40 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
       ctx.roundRect(0, 0, width, height, cornerRadius)
       ctx.clip()
 
+      // the sky: the character's studio wall, deep up high and paling
+      // down to the horizon
       const skyGradient = ctx.createLinearGradient(0, 0, 0, groundY)
-      skyGradient.addColorStop(0, '#8ab8f7')
-      skyGradient.addColorStop(1, '#b8ecfc')
+      skyGradient.addColorStop(0, room.wall)
+      skyGradient.addColorStop(0.45, room.mid)
+      skyGradient.addColorStop(0.85, room.pale)
+      skyGradient.addColorStop(1, room.floor)
       ctx.fillStyle = skyGradient
       ctx.fillRect(0, 0, width, groundY)
 
-      const bandHeight = height - groundY
-      const grassLightH = bandHeight * GRASS_LIGHT_FRACTION
-      const grassH = bandHeight * GRASS_FRACTION
+      // the grass: soft greens blending from a sunlit top edge down to
+      // deep green, not hard stripes
+      const grass = ctx.createLinearGradient(0, groundY, 0, height)
+      grass.addColorStop(0, '#e2f2b8')
+      grass.addColorStop(0.18, '#b4dfa0')
+      grass.addColorStop(0.55, '#7cc08e')
+      grass.addColorStop(1, '#4a9a6e')
+      ctx.fillStyle = grass
+      ctx.fillRect(0, groundY, width, height - groundY)
 
-      ctx.fillStyle = '#D6EEA3'
-      ctx.fillRect(0, groundY, width, grassLightH)
+      // a band of light along the horizon, where the sky meets the grass
+      const glow = ctx.createLinearGradient(0, groundY - height * 0.12, 0, groundY + height * 0.1)
+      glow.addColorStop(0, 'rgba(255, 255, 255, 0)')
+      glow.addColorStop(0.55, 'rgba(255, 255, 255, 0.55)')
+      glow.addColorStop(1, 'rgba(255, 255, 255, 0)')
+      ctx.fillStyle = glow
+      ctx.fillRect(0, groundY - height * 0.12, width, height * 0.22)
 
-      ctx.fillStyle = '#96D89B'
-      ctx.fillRect(0, groundY + grassLightH, width, grassH)
-
-      ctx.fillStyle = '#4FAF7D'
-      ctx.fillRect(0, groundY + grassLightH + grassH, width, bandHeight - grassLightH - grassH)
+      // the corners falling into shade, as in the studio
+      const shade = ctx.createRadialGradient(width / 2, height * 0.55, Math.min(width, height) * 0.35, width / 2, height * 0.55, Math.max(width, height) * 0.75)
+      shade.addColorStop(0, 'rgba(0, 0, 0, 0)')
+      shade.addColorStop(1, 'rgba(20, 20, 40, 0.18)')
+      ctx.fillStyle = shade
+      ctx.fillRect(0, 0, width, height)
 
       ctx.restore()
     }
@@ -277,7 +304,7 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
 
         ctx.fillStyle = '#fff'
         ctx.beginPath()
-        ctx.roundRect(badgeX, badgeY, badgeW, badgeH, badgeH / 2)
+        ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 10)
         ctx.fill()
 
         ctx.fillStyle = color
@@ -298,7 +325,7 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
       window.removeEventListener('keydown', handleKeyDown)
       canvas.removeEventListener('mousedown', handleClick)
     }
-  }, [width, height, color])
+  }, [width, height, color, autoStart, room])
 
   const flowers = buildFlowers(width, height * GROUND_Y_RATIO, height)
 
@@ -331,6 +358,8 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
         ref={canvasRef}
         style={{ width: `${width}px`, height: `${height}px`, cursor: 'inherit' }}
       />
+      {/* fine grain over the sky and grass, as in the studio */}
+      <div className="grain" style={{ zIndex: 1, opacity: 0.3 }} aria-hidden="true" />
       {flowers.map((flower, i) => (
         <img
           key={i}
@@ -433,8 +462,8 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             style={{
               background: '#fff',
               boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 30px -10px rgba(15, 23, 42, 0.3)',
-              borderRadius: '14px',
-              padding: '0.7rem 1.6rem',
+              borderRadius: '20px',
+              padding: '1rem 1.8rem',
               maxWidth: '85%',
             }}
           >
@@ -462,8 +491,9 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
                 display: 'block',
                 margin: '0.6rem auto 0',
                 padding: '0.45rem 1.5rem',
-                borderRadius: '999px',
+                borderRadius: '10px',
                 border: 'none',
+                background: color,
                 color: '#fff',
                 fontSize: '0.95rem',
                 fontWeight: 700,
@@ -493,8 +523,8 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             style={{
               background: '#fff',
               boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 30px -10px rgba(15, 23, 42, 0.3)',
-              borderRadius: '14px',
-              padding: '0.7rem 1.6rem',
+              borderRadius: '20px',
+              padding: '1rem 1.8rem',
               maxWidth: '85%',
             }}
           >
@@ -528,8 +558,9 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
                 display: 'block',
                 margin: '0.6rem auto 0',
                 padding: '0.45rem 1.5rem',
-                borderRadius: '999px',
+                borderRadius: '10px',
                 border: 'none',
+                background: color,
                 color: '#fff',
                 fontSize: '0.95rem',
                 fontWeight: 700,
@@ -539,6 +570,11 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             >
               Play Again
             </button>
+            {onBack && (
+              <button type="button" className="goose-game__back" onClick={onBack}>
+                Change character
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -559,8 +595,8 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             style={{
               background: '#fff',
               boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 30px -10px rgba(15, 23, 42, 0.3)',
-              borderRadius: '14px',
-              padding: '0.7rem 1.6rem',
+              borderRadius: '20px',
+              padding: '1rem 1.8rem',
               maxWidth: '85%',
             }}
           >
@@ -594,8 +630,9 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
                 display: 'block',
                 margin: '0.6rem auto 0',
                 padding: '0.45rem 1.5rem',
-                borderRadius: '999px',
+                borderRadius: '10px',
                 border: 'none',
+                background: color,
                 color: '#fff',
                 fontSize: '0.95rem',
                 fontWeight: 700,
@@ -605,6 +642,11 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             >
               Retry
             </button>
+            {onBack && (
+              <button type="button" className="goose-game__back" onClick={onBack}>
+                Change character
+              </button>
+            )}
           </div>
         </div>
       )}
