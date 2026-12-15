@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { EMAIL, LINKEDIN_URL, RESUME_URL } from '../contact.js'
 import './Header.css'
@@ -24,6 +24,45 @@ export function HeaderLinks() {
         <CandyIcon />
       </a>
     </>
+  )
+}
+
+// the dark mode switch: a moon in the light, a sun in the dark. It flips
+// the whole site (data-theme on <html>, which index.html sets from last
+// visit before the page draws) and remembers the choice for next time
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  const flip = () => {
+    const next = !dark
+    setDark(next)
+    document.documentElement.dataset.theme = next ? 'dark' : 'light'
+    try {
+      localStorage.setItem('theme', next ? 'dark' : 'light')
+    } catch {
+      // (private browsing etc - it just won't be remembered)
+    }
+  }
+  return (
+    <button
+      type="button"
+      className="header__link header__theme"
+      onClick={flip}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-pressed={dark}
+    >
+      {dark ? (
+        // a sun
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      ) : (
+        // a crescent moon
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+          <path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" />
+        </svg>
+      )}
+    </button>
   )
 }
 
@@ -79,23 +118,12 @@ export default function Header() {
         <Link to="/" className="header__name" aria-label="Jennifer Yi, home">
           <span className="header__logo" aria-hidden="true" />
         </Link>
-        {/* the pages, centred in the header */}
-        <div className="header__group header__group--center">
-          <SectionLink id="work">
-            Work
-            <CandyIcon />
-          </SectionLink>
-          <SectionLink id="playground">
-            Playground
-            <CandyIcon />
-          </SectionLink>
-          <SectionLink id="about">
-            About
-            <CandyIcon />
-          </SectionLink>
-        </div>
+        {/* (no Work, Playground and About here - the line of words over
+            the grid picks those) */}
         <div className="header__group header__group--end">
           <HeaderLinks />
+          {/* dark mode, after Resume */}
+          <ThemeToggle />
         </div>
       </nav>
     </header>
