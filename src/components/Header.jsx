@@ -1,27 +1,25 @@
 import { useLayoutEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
-import { EMAIL, LINKEDIN_URL, RESUME_URL } from '../contact.js'
+import { RESUME_URL } from '../contact.js'
 import './Header.css'
 
-// one mark for every link in the header, revealed beside it on hover: a
-// tiny candy (the logo), rolling in as it appears
-const CandyIcon = () => <span className="header__button-icon header__button-icon--candy" aria-hidden="true" />
+// the mark beside a header link, revealed on hover: an arrow out, up and to
+// the right (the cards' one for a link to another site), sliding in
+const ArrowIcon = () => (
+  <svg className="header__button-icon" viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
 
-// LinkedIn, email and resume - the outward-facing links in the header
+// the outward-facing link in the header: the resume. (LinkedIn and email
+// are in the About section's words, and the footer)
 export function HeaderLinks() {
   return (
     <>
-      <a href={LINKEDIN_URL} className="header__link header__button" target="_blank" rel="noopener noreferrer">
-        LinkedIn
-        <CandyIcon />
-      </a>
-      <a href={`mailto:${EMAIL}`} className="header__link header__button">
-        Email
-        <CandyIcon />
-      </a>
       <a href={RESUME_URL} className="header__link header__button" target="_blank" rel="noopener noreferrer">
         Resume
-        <CandyIcon />
+        <ArrowIcon />
       </a>
     </>
   )
@@ -34,12 +32,29 @@ function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
   const flip = () => {
     const next = !dark
-    setDark(next)
-    document.documentElement.dataset.theme = next ? 'dark' : 'light'
+    const root = document.documentElement
     try {
       localStorage.setItem('theme', next ? 'dark' : 'light')
     } catch {
       // (private browsing etc - it just won't be remembered)
+    }
+    // the whole page changes at once: each part's own colour fades are off
+    // for the switch (they run at different speeds), and where the browser
+    // can, the old look crossfades into the new one in one go. Elsewhere
+    // it just switches
+    const apply = () => {
+      root.classList.add('theme-switching')
+      flushSync(() => setDark(next))
+      root.dataset.theme = next ? 'dark' : 'light'
+    }
+    const done = () => root.classList.remove('theme-switching')
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (document.startViewTransition && !reduce) {
+      document.startViewTransition(apply).finished.finally(done)
+    } else {
+      apply()
+      // (after the new colours are drawn, so nothing fades)
+      requestAnimationFrame(() => requestAnimationFrame(done))
     }
   }
   return (

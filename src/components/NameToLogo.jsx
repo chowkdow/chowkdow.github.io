@@ -52,9 +52,9 @@ const END = START.grow + T.grow
 const LOGO_PATH =
   'M119.405 0.392578C142.954 -5.13117 155.221 48.8424 161.245 89.6309C163.185 96.1676 163.744 102.616 163.278 108.829C187.896 94.0805 217.959 88.3 248.216 94.8701C311.361 108.582 351.435 170.888 337.724 234.033C336.878 237.926 335.847 241.73 334.644 245.44C377.199 237.903 448.92 199.059 450.598 257.854C457.313 296.663 436.193 279.962 433.505 299.379C422.801 327.169 392.847 365.388 369.977 378.521C359.394 393.226 375.709 392.521 329.108 411.775C305.434 416.734 294.462 362.482 289.416 321.562C288.08 316.628 287.517 311.762 287.578 307.022C262.244 323.645 230.51 330.479 198.561 323.541C135.415 309.829 95.3412 247.524 109.053 184.379C110.307 178.604 111.968 173.021 113.999 167.655C71.3388 177.689 4.62587 214.168 1.63379 157.178C-6.00883 118.54 15.5055 134.731 17.7285 115.255C27.7645 87.2164 56.7946 48.291 79.3447 34.6152C89.5719 19.6606 73.2793 20.7567 119.405 0.392578Z'
 const LOGO_BODY = { x: 223.4, y: 209.2 }
-// the logo's size: 1.3em across (so its body's about the height of the
-// name's capitals)
-const LOGO_SCALE = 1.3 / 454
+// the logo's size: 1.9em across (so it stands well out, its body a good
+// deal taller than the name's capitals)
+const LOGO_SCALE = 1.9 / 454
 const LOGO_R = 117 // the body's radius
 // the middle of each wrapper end, and the direction to it from the body's
 // centre - each outer dot sticks to the body on that side, and its end
@@ -93,8 +93,9 @@ const AXIS = (() => {
 })()
 const LINE_GAP = 0.4
 const LINE_R = [DOT_R, DOT_R, DOT_R]
-// how big the stuck dots swell (all the same) before they morph
-const SWELL_R = 0.13
+// how big the stuck dots swell (all the same) before they morph - in step
+// with the logo's size, so they grow into it the same way
+const SWELL_R = 0.19
 
 const clamp = (x) => Math.min(1, Math.max(0, x))
 const lerp = (a, b, t) => a + (b - a) * t

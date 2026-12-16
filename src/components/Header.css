@@ -95,6 +95,7 @@
 }
 
 .header__button-icon {
+  flex-shrink: 0;
   width: 1em;
   height: 1em;
   max-width: 0;
@@ -116,30 +117,13 @@
   transform: none;
 }
 
-/* on these the word stays black on hover; only the candy beside it shows, in blue */
+/* on these the word stays black on hover; only the arrow beside it shows, in blue */
 .header__button:hover {
   color: var(--fg);
 }
 
 .header__button-icon {
   color: var(--brand);
-}
-
-/* the candy: the logo as a mask, filled with the blue. It tips upright
-   with a small turn (45deg) as it slides in */
-.header__button-icon--candy {
-  display: inline-block;
-  flex-shrink: 0;
-  background: currentColor;
-  -webkit-mask: url('/brand/candy.svg') center / contain no-repeat;
-  mask: url('/brand/candy.svg') center / contain no-repeat;
-  transform: translateX(-6px) rotate(-45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .header__button-icon--candy {
-    transform: none;
-  }
 }
 
 .header__button:focus-visible {

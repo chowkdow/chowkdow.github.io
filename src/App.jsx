@@ -8,7 +8,8 @@ import BlueCursor from './components/BlueCursor.jsx'
 import WorkGrid from './components/WorkGrid.jsx'
 import CaseStudy from './pages/CaseStudy.jsx'
 import { pickHero } from './heroes/index.js'
-// the intro's styles (and the org logos'), kept with the hero's
+// the intro's styles (and the org logos' the About tab uses), kept with the
+// hero's
 import './components/HeroScene.css'
 
 const NAME = 'Jennifer Yi'
@@ -41,27 +42,6 @@ function HomeScrollMemory() {
   return null
 }
 
-// a place I've worked, with its logo just before its name, in the text's
-// colour (the logo's used as a mask, so it follows the text into dark mode).
-// With href it's a link
-function Org({ logo, href, children }) {
-  const logoEl = <span className="org__logo" style={{ '--logo': `url(${logo})` }} aria-hidden="true" />
-  if (href) {
-    return (
-      <a className="org" href={href} target="_blank" rel="noopener noreferrer">
-        {logoEl}
-        <span>{children}</span>
-      </a>
-    )
-  }
-  return (
-    <span className="org">
-      {logoEl}
-      {children}
-    </span>
-  )
-}
-
 function App() {
   // an older hero in place of the intro (off unless picked in heroes/index.js)
   const AltHero = pickHero()
@@ -71,8 +51,7 @@ function App() {
       <BlueCursor />
       <Header />
       <Routes>
-        {/* home: my name and a line about me, then the grid of work (the
-            landscape scene its first box) */}
+        {/* home: my name, then the grid of work */}
         <Route
           path="/"
           element={
@@ -84,7 +63,7 @@ function App() {
                 </Suspense>
               ) : (
               <div className="home-first">
-                {/* the name on the left, the line about me on the right */}
+                {/* my name */}
                 <section className="home-intro">
                   {/* the name with a full stop, drawn the same size as
                       the i's dot (read out as the plain name) */}
@@ -97,25 +76,6 @@ function App() {
                       </Reveal>
                     </span>
                   </h1>
-                  <p className="home-intro__about">
-                    {/* rising in word by word just after the name */}
-                    <Reveal delay={450} step={14}>
-                      Previously design engineer at{' '}
-                      {/* Carta's logo is its name (a boxed wordmark), so it
-                          stands in for the word */}
-                      <a href="https://carta.com/" target="_blank" rel="noopener noreferrer" aria-label="Carta">
-                        <span className="org__logo org__logo--wordmark" style={{ '--logo': 'url(/photos/carta-logo.png)' }} aria-hidden="true" />
-                      </a>,{' '}
-                      {/* Aristotle's logo is its name too (a wordmark) */}
-                      <a href="https://www.heyaristotle.com/" target="_blank" rel="noopener noreferrer" aria-label="Aristotle">
-                        <span className="org__logo org__logo--aristotle" style={{ '--logo': 'url(/photos/aristotle-wordmark.svg)' }} aria-hidden="true" />
-                      </a>,{' '}
-                      <Org logo="/photos/hamming-logo.png" href="https://hamming.ai/">Hamming</Org>.
-                      Studying Systems Design Engineering at{' '}
-                      <a href="https://uwaterloo.ca/systems-design-engineering/" target="_blank" rel="noopener noreferrer">University of Waterloo</a>.
-                      Looking for part-time roles and Summer 2027 internships.
-                    </Reveal>
-                  </p>
                 </section>
               </div>
               )}

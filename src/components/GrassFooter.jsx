@@ -39,6 +39,9 @@ const WIND = 1
 const RADIUS = 150
 const PUSH = 1.6
 const NEAR_BLUR = 4
+// SHOW_LITTLE_GRASS: the field of little blades on the ground. Off: just the
+// ground, path, house and flowers, with the huge blurry ones in front
+const SHOW_LITTLE_GRASS = true
 
 // where the ground starts, down the strip - above it is just the page, with
 // the farthest blades poking up into it
@@ -442,7 +445,7 @@ export default function GrassFooter() {
         const hw = bandWidth[b] * K * BLADE_WIDTH * 0.5
         for (let c = 0; c < grass.length; c++) {
           const list = buckets[b][c]
-          if (!list.length) continue
+          if (!SHOW_LITTLE_GRASS || !list.length) continue
           const shape = new Path2D()
           for (const s of list) blade(shape, s.x, s.y, s.len, bendOf(s, t), hw)
           ctx.fillStyle = grass[c]

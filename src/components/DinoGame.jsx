@@ -10,7 +10,8 @@ const RUNNER_X = 30
 const SPEED = 0.32
 const GEESE_COUNT = 5
 const GEESE_SPACING = 320
-const GEESE_START_OFFSET = 620
+// (where the first goose starts: about 1.1s of running before it reaches you)
+const GEESE_START_OFFSET = 380
 const SCHOOL_GAP = 320
 const SCHOOL_WIDTH = 70
 const SCHOOL_HEIGHT = 85
@@ -67,14 +68,28 @@ function buildCourse(width, groundY) {
   return { geese, school, clouds }
 }
 
-// autoStart: skip the Start screen and run straight away (when a
-// character's just been picked to play). onBack: a Change character link
-// on the end screens
-// room: the sky's colours, from the playing character's studio (see
-// ROOM in characters.js)
-const SKY = { wall: '#5b8ff2', mid: '#9cc0ff', pale: '#e2ecff', floor: '#f8fbff' }
-
-export default function DinoGame({ width = 400, height = 160, color = '#379256', runner, autoStart = false, onBack, room = SKY }) {
+// Goose Crossing: dodge the geese on the way to class, in the old home
+// page's flat scene (a pale blue sky, the grass in three stripes), its
+// cards square like the site's. color: the buttons' and the score's.
+// gravity and jump: the pull down (px per ms, each ms) and the push up at
+// the start of a jump (px per ms) - less pull floats it longer. fallGravity:
+// the pull on the way back down (the same unless given). spin: how many
+// times the runner turns round in each jump (0 for none)
+// runnerSize: the runner's square, in px. runnerInset: how much of each
+// side of it doesn't count when touching a goose (a character's square has
+// room around it; a solid shape needs less)
+export default function DinoGame({
+  width = 400,
+  height = 160,
+  color = '#379256',
+  runner,
+  runnerSize = RUNNER_SIZE,
+  runnerInset: insetShare = 0.22,
+  gravity = GRAVITY,
+  jump: jumpVelocity = JUMP_VELOCITY,
+  fallGravity = gravity,
+  spin = 0,
+}) {
   const canvasRef = useRef(null)
   const runnerRef = useRef(null)
   const gooseRefs = useRef([])
@@ -82,6 +97,7 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
   const cloudRefs = useRef([])
   const stateRef = useRef(null)
   const jumpRef = useRef(null)
+  const startRef = useRef(null)
   const [phase, setPhase] = useState('idle')
 
   useEffect(() => {
@@ -97,7 +113,7 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
     function resetState() {
       const { geese, school, clouds } = buildCourse(width, groundY)
       stateRef.current = {
-        runnerY: groundY - RUNNER_SIZE + RUNNER_VISUAL_PAD,
+        runnerY: groundY - runnerSize + RUNNER_VISUAL_PAD,
         velocity: 0,
         onGround: true,
         geese,
@@ -111,10 +127,6 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
     }
 
     resetState()
-    if (autoStart) {
-      stateRef.current.phase = 'running'
-      setPhase('running')
-    }
 
     function setLivePhase(next) {
       const s = stateRef.current
@@ -130,12 +142,20 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
       if (s.ignoreInputUntil && performance.now() < s.ignoreInputUntil) return
       setLivePhase('running')
       if (s.onGround) {
-        s.velocity = JUMP_VELOCITY
+        s.velocity = jumpVelocity
         s.onGround = false
+        s.jumpedAt = performance.now()
       }
     }
 
     jumpRef.current = jump
+    // how long a jump lasts: up until it stops rising, then the fall back
+    // down from that height
+    const peak = (jumpVelocity * jumpVelocity) / (2 * gravity)
+    const airTime = -jumpVelocity / gravity + Math.sqrt((2 * peak) / fallGravity)
+    // Start: the run begins with the runner standing on the grass (a jump
+    // only comes with the next click or key)
+    startRef.current = () => setLivePhase('running')
 
     // the keys only jump once a game is under way (started with a click), so
     // the rest of the time the space bar still scrolls the page
@@ -154,50 +174,23 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
     window.addEventListener('keydown', handleKeyDown)
     canvas.addEventListener('mousedown', handleClick)
 
-    const cornerRadius = 0
-
+    // a pale blue sky, and the grass in three flat stripes, lightest at
+    // the top
     function drawScene() {
-      ctx.save()
-      ctx.beginPath()
-      ctx.roundRect(0, 0, width, height, cornerRadius)
-      ctx.clip()
-
-      // the sky: the character's studio wall, deep up high and paling
-      // down to the horizon
-      const skyGradient = ctx.createLinearGradient(0, 0, 0, groundY)
-      skyGradient.addColorStop(0, room.wall)
-      skyGradient.addColorStop(0.45, room.mid)
-      skyGradient.addColorStop(0.85, room.pale)
-      skyGradient.addColorStop(1, room.floor)
-      ctx.fillStyle = skyGradient
+      const sky = ctx.createLinearGradient(0, 0, 0, groundY)
+      sky.addColorStop(0, '#8ab8f7')
+      sky.addColorStop(1, '#b8ecfc')
+      ctx.fillStyle = sky
       ctx.fillRect(0, 0, width, groundY)
-
-      // the grass: soft greens blending from a sunlit top edge down to
-      // deep green, not hard stripes
-      const grass = ctx.createLinearGradient(0, groundY, 0, height)
-      grass.addColorStop(0, '#e2f2b8')
-      grass.addColorStop(0.18, '#b4dfa0')
-      grass.addColorStop(0.55, '#7cc08e')
-      grass.addColorStop(1, '#4a9a6e')
-      ctx.fillStyle = grass
-      ctx.fillRect(0, groundY, width, height - groundY)
-
-      // a band of light along the horizon, where the sky meets the grass
-      const glow = ctx.createLinearGradient(0, groundY - height * 0.12, 0, groundY + height * 0.1)
-      glow.addColorStop(0, 'rgba(255, 255, 255, 0)')
-      glow.addColorStop(0.55, 'rgba(255, 255, 255, 0.55)')
-      glow.addColorStop(1, 'rgba(255, 255, 255, 0)')
-      ctx.fillStyle = glow
-      ctx.fillRect(0, groundY - height * 0.12, width, height * 0.22)
-
-      // the corners falling into shade, as in the studio
-      const shade = ctx.createRadialGradient(width / 2, height * 0.55, Math.min(width, height) * 0.35, width / 2, height * 0.55, Math.max(width, height) * 0.75)
-      shade.addColorStop(0, 'rgba(0, 0, 0, 0)')
-      shade.addColorStop(1, 'rgba(20, 20, 40, 0.18)')
-      ctx.fillStyle = shade
-      ctx.fillRect(0, 0, width, height)
-
-      ctx.restore()
+      const bandHeight = height - groundY
+      const grassLightH = bandHeight * GRASS_LIGHT_FRACTION
+      const grassH = bandHeight * GRASS_FRACTION
+      ctx.fillStyle = '#D6EEA3'
+      ctx.fillRect(0, groundY, width, grassLightH)
+      ctx.fillStyle = '#96D89B'
+      ctx.fillRect(0, groundY + grassLightH, width, grassH)
+      ctx.fillStyle = '#4FAF7D'
+      ctx.fillRect(0, groundY + grassLightH + grassH, width, bandHeight - grassLightH - grassH)
     }
 
     let raf
@@ -209,11 +202,11 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
       const s = stateRef.current
 
       if (s.phase === 'running') {
-        s.velocity += GRAVITY * dt
+        s.velocity += (s.velocity > 0 ? fallGravity : gravity) * dt
         s.runnerY += s.velocity * dt
 
-        if (s.runnerY >= groundY - RUNNER_SIZE + RUNNER_VISUAL_PAD) {
-          s.runnerY = groundY - RUNNER_SIZE + RUNNER_VISUAL_PAD
+        if (s.runnerY >= groundY - runnerSize + RUNNER_VISUAL_PAD) {
+          s.runnerY = groundY - runnerSize + RUNNER_VISUAL_PAD
           s.velocity = 0
           s.onGround = true
         }
@@ -230,12 +223,12 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
           cloud.x -= SPEED * 0.3 * dt
         })
 
-        const runnerInset = RUNNER_SIZE * 0.22
+        const runnerInset = runnerSize * insetShare
         const runnerBox = {
           x: RUNNER_X + runnerInset,
           y: s.runnerY + runnerInset,
-          w: RUNNER_SIZE - runnerInset * 2,
-          h: RUNNER_SIZE - runnerInset * 2,
+          w: runnerSize - runnerInset * 2,
+          h: runnerSize - runnerInset * 2,
         }
         for (const g of s.geese) {
           const gInsetX = g.w * 0.2
@@ -256,7 +249,7 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
           }
         }
 
-        if (s.school.x <= RUNNER_X + RUNNER_SIZE) {
+        if (s.school.x <= RUNNER_X + runnerSize) {
           setLivePhase('won')
         }
       }
@@ -264,7 +257,14 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
       const isIdle = s.phase === 'idle'
 
       if (runnerRef.current) {
-        runnerRef.current.style.transform = `translateY(${s.runnerY}px)`
+        // (spin: the turns while in the air, fast off the ground and
+        // easing into the landing - square again as it touches down)
+        let turn = 0
+        if (spin && !s.onGround && s.jumpedAt) {
+          const t = Math.min(1, (now - s.jumpedAt) / airTime)
+          turn = 360 * spin * (1 - Math.pow(1 - t, 2))
+        }
+        runnerRef.current.style.transform = `translateY(${s.runnerY}px)${turn ? ` rotate(${turn}deg)` : ''}`
         runnerRef.current.style.visibility = isIdle ? 'hidden' : 'visible'
       }
 
@@ -304,7 +304,8 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
 
         ctx.fillStyle = '#fff'
         ctx.beginPath()
-        ctx.roundRect(badgeX, badgeY, badgeW, badgeH, 10)
+        // (square, like the cards)
+        ctx.rect(badgeX, badgeY, badgeW, badgeH)
         ctx.fill()
 
         ctx.fillStyle = color
@@ -325,15 +326,24 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
       window.removeEventListener('keydown', handleKeyDown)
       canvas.removeEventListener('mousedown', handleClick)
     }
-  }, [width, height, color, autoStart, room])
+  }, [width, height, color, runnerSize, insetShare, gravity, jumpVelocity, fallGravity, spin])
 
+  // the Start, won and lost cards: square, the site's card title and
+  // subtitle for their words (the light theme's colours, as the cards stay
+  // white)
+  const cardRadius = 0
+  const buttonRadius = 0
+  const titleType = { fontSize: '1.05rem', fontWeight: 500, lineHeight: 1.3, color: '#111111' }
+  const blurbType = { fontSize: '0.9rem', fontWeight: 400, lineHeight: 1.4, color: '#666666' }
+  const cardPadding = '1.35rem 2.2rem'
+  const buttonGap = '1.1rem'
   const flowers = buildFlowers(width, height * GROUND_Y_RATIO, height)
 
   function handleReplay() {
     const groundY = height * GROUND_Y_RATIO
     const { geese, school, clouds } = buildCourse(width, groundY)
     stateRef.current = {
-      runnerY: groundY - RUNNER_SIZE + RUNNER_VISUAL_PAD,
+      runnerY: groundY - runnerSize + RUNNER_VISUAL_PAD,
       velocity: 0,
       onGround: true,
       geese,
@@ -436,8 +446,8 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
           position: 'absolute',
           left: `${RUNNER_X}px`,
           top: 0,
-          width: `${RUNNER_SIZE}px`,
-          height: `${RUNNER_SIZE}px`,
+          width: `${runnerSize}px`,
+          height: `${runnerSize}px`,
           zIndex: 3,
           pointerEvents: 'none',
         }}
@@ -462,21 +472,20 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             style={{
               background: '#fff',
               boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 30px -10px rgba(15, 23, 42, 0.3)',
-              borderRadius: '20px',
-              padding: '1rem 1.8rem',
+              borderRadius: cardRadius,
+              padding: cardPadding,
               maxWidth: '85%',
             }}
           >
-            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: '#000', textAlign: 'center' }}>
+            <h3 style={{ margin: 0, ...titleType, textAlign: 'center' }}>
               Goose Crossing
             </h3>
             <p
               style={{
                 margin: 0,
-                fontSize: '0.8rem',
-                fontWeight: 400,
+                ...blurbType,
                 textAlign: 'center',
-                color: '#888',
+                
               }}
             >
               Geese are everywhere on campus.
@@ -486,12 +495,12 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             <button
               type="button"
               className="goose-game__button"
-              onClick={() => jumpRef.current && jumpRef.current()}
+              onClick={() => startRef.current && startRef.current()}
               style={{
                 display: 'block',
-                margin: '0.6rem auto 0',
+                margin: `${buttonGap} auto 0`,
                 padding: '0.45rem 1.5rem',
-                borderRadius: '10px',
+                borderRadius: buttonRadius,
                 border: 'none',
                 background: color,
                 color: '#fff',
@@ -523,29 +532,26 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             style={{
               background: '#fff',
               boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 30px -10px rgba(15, 23, 42, 0.3)',
-              borderRadius: '20px',
-              padding: '1rem 1.8rem',
+              borderRadius: cardRadius,
+              padding: cardPadding,
               maxWidth: '85%',
             }}
           >
             <h3
               style={{
                 margin: 0,
-                fontSize: '1.15rem',
-                fontWeight: 700,
-                color: '#000',
+                ...titleType,
                 textAlign: 'center',
               }}
             >
-              Made it to school! 🎉
+              Made it to school!
             </h3>
             <p
               style={{
                 margin: 0,
-                fontSize: '0.8rem',
-                fontWeight: 400,
+                ...blurbType,
                 textAlign: 'center',
-                color: '#888',
+                
               }}
             >
               You dodged every goose.
@@ -556,9 +562,9 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
               onClick={handleReplay}
               style={{
                 display: 'block',
-                margin: '0.6rem auto 0',
+                margin: `${buttonGap} auto 0`,
                 padding: '0.45rem 1.5rem',
-                borderRadius: '10px',
+                borderRadius: buttonRadius,
                 border: 'none',
                 background: color,
                 color: '#fff',
@@ -570,11 +576,6 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             >
               Play Again
             </button>
-            {onBack && (
-              <button type="button" className="goose-game__back" onClick={onBack}>
-                Change character
-              </button>
-            )}
           </div>
         </div>
       )}
@@ -595,17 +596,15 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             style={{
               background: '#fff',
               boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06), 0 14px 30px -10px rgba(15, 23, 42, 0.3)',
-              borderRadius: '20px',
-              padding: '1rem 1.8rem',
+              borderRadius: cardRadius,
+              padding: cardPadding,
               maxWidth: '85%',
             }}
           >
             <h3
               style={{
                 margin: 0,
-                fontSize: '1.15rem',
-                fontWeight: 700,
-                color: '#000',
+                ...titleType,
                 textAlign: 'center',
               }}
             >
@@ -614,10 +613,9 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             <p
               style={{
                 margin: 0,
-                fontSize: '0.8rem',
-                fontWeight: 400,
+                ...blurbType,
                 textAlign: 'center',
-                color: '#888',
+                
               }}
             >
               Try again?
@@ -628,9 +626,9 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
               onClick={handleReplay}
               style={{
                 display: 'block',
-                margin: '0.6rem auto 0',
+                margin: `${buttonGap} auto 0`,
                 padding: '0.45rem 1.5rem',
-                borderRadius: '10px',
+                borderRadius: buttonRadius,
                 border: 'none',
                 background: color,
                 color: '#fff',
@@ -642,11 +640,6 @@ export default function DinoGame({ width = 400, height = 160, color = '#379256',
             >
               Retry
             </button>
-            {onBack && (
-              <button type="button" className="goose-game__back" onClick={onBack}>
-                Change character
-              </button>
-            )}
           </div>
         </div>
       )}

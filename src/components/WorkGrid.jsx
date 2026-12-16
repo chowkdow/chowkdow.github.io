@@ -160,12 +160,10 @@ export const PLAYGROUND = [
     // the characters from the old home page, each with its trinket,
     // standing in a little studio with its name (Soda, Pea, Toast, Plum) big
     // on the wall behind it - pick one with the swatches under it and it
-    // pops in with a bounce, its name softly fading over (MascotPicker.jsx).
-    // Goose Crossing, the game they used to start, is out for now
-    // (CharacterGame.jsx and GooseGame.jsx, kept)
+    // pops in with a bounce, its name softly fading over (MascotPicker.jsx)
     slug: 'characters',
     name: 'Characters',
-    blurb: 'A little family for my old portfolio',
+    blurb: 'A little family',
     playground: true,
     title: 'A little family of characters for my old portfolio',
     tags: ['Interaction'],
@@ -199,8 +197,7 @@ export const PLAYGROUND = [
     slug: 'grandmajohng',
     // its short name and one line about it, under its box
     name: 'Grand-Mahjong',
-    // (to write)
-    blurb: null,
+    blurb: 'Inspired when playing with my grandparents',
     // (in the playground, under the work)
     playground: true,
     title: 'Grand-Mahjong',
@@ -223,8 +220,7 @@ export const PLAYGROUND = [
     slug: 'fashion-for-change',
     // its short name, under its box
     name: 'Fashion for Change',
-    // (to write)
-    blurb: null,
+    blurb: 'A logo for a fashion show',
     // (in the playground, under the work)
     playground: true,
     title: 'Fashion for Change',
@@ -242,7 +238,7 @@ export const PLAYGROUND = [
     // grey all round it
     slug: 'name-animation',
     name: 'Name Animation',
-    blurb: null,
+    blurb: 'An animation for my old portfolio',
     playground: true,
     tags: ['Motion'],
     video: '/videos/name-animation.mp4',
@@ -255,11 +251,10 @@ export const PLAYGROUND = [
   {
     // a set of little faces in three rows: coloured circles from cross to
     // happy, faces from frozen to on fire, and water drops filling up from
-    // empty to full - shown whole on a white panel. (Wink.jsx, the winking ball, was here before - kept for
-    // later)
+    // empty to full - shown whole on a white panel
     slug: 'status-faces',
     name: 'How Are You Feeling?',
-    blurb: null,
+    blurb: 'Survey reactions',
     playground: true,
     tags: ['Iconography'],
     image: '/photos/status-faces.png',
@@ -281,8 +276,7 @@ export const PLAYGROUND = [
     slug: 'mimo-pets',
     // its short name and one line about it, under its box
     name: 'Mimo Pets',
-    // (to write)
-    blurb: null,
+    blurb: 'Making browser extensions cute',
     // (in the playground, under the work)
     playground: true,
     title: 'Mimo Pets',
@@ -315,7 +309,7 @@ export const PLAYGROUND = [
     // of pink cherry blossom - square, like its box, so it fills it
     slug: 'blossom-road',
     name: 'Blossom Road',
-    blurb: null,
+    blurb: 'A drive through cherry blossoms',
     // (in the playground, under the work)
     playground: true,
     tags: ['Illustration'],
@@ -330,7 +324,7 @@ export const PLAYGROUND = [
     // bubbles and lily pads
     slug: 'geese-underwater',
     name: 'Under the Pond',
-    blurb: null,
+    blurb: 'Geese seen from below',
     // (in the playground, under the work)
     playground: true,
     tags: ['Illustration'],
@@ -457,9 +451,9 @@ function Caption({ name, blurb, tags, external, tryIt }) {
 // title - going to the case study
 function Small({ project }) {
   const to = `/work/${project.slug}`
-  // (the playground's boxes have just a name and tag under them)
+  // (its name and tags, then its line about it)
   const title = (
-    <Caption name={project.name ?? project.title} blurb={project.playground ? null : project.blurb} tags={project.tags} external={project.external} tryIt={project.tryIt} />
+    <Caption name={project.name ?? project.title} blurb={project.blurb} tags={project.tags} external={project.external} tryIt={project.tryIt} />
   )
   // (an empty box: just the grey, nothing under it)
   if (project.empty) {

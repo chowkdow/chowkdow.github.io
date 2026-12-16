@@ -1,38 +1,113 @@
-/* About: the name-to-logo animation in a grey box on the left, the words
-   on the right - its sides on the same lines as the work grid's */
+/* About, on the work cards' four columns: the words with my experience
+   under them in the first, then - a card's gap over - the photo and the
+   animation in the last two, and Goose Crossing two cards wide under them
+   (starting where a second row of cards would) */
 .about-section {
   display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 1rem;
-  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 2rem 1rem;
   padding: 2rem var(--hero-side) 6rem;
   /* the header's About link scrolls here: stop just under the header */
   scroll-margin-top: calc(var(--header-h) + 1.5rem);
 }
 
+.about-section__text {
+  grid-column: 1;
+  grid-row: 1;
+}
+.about-section__experience {
+  grid-column: 1;
+  grid-row: 2;
+}
+.about-section__photo {
+  grid-column: 3;
+  grid-row: 1;
+}
+.about-section__card {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+/* Goose Crossing: its box two cards wide and one card tall (half its
+   width less half the gap) */
+.about-section__game {
+  grid-column: 3 / 5;
+  grid-row: 2;
+  container-type: inline-size;
+}
+.about-section__game-box {
+  height: calc((100cqw - 1rem) / 2);
+}
+
+/* (with a title under it, like a card's) */
+.about-section__picture {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--tile, var(--surface));
+}
+
+.about-section__picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the box: square, near-black, the name and the logo white on it */
 .about-section__stage {
-  grid-column: 1 / 7;
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 16 / 10;
-  background: var(--surface);
-  color: var(--fg);
+  aspect-ratio: 1;
+  /* (near-black, softer than pure black - in light and dark alike) */
+  background: #111111;
+  color: #fff;
   overflow: hidden;
-  transition: background 0.8s ease, color 0.8s ease;
+}
+
+/* the middle of the box, where the name plays out into the logo */
+.about-section__panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76%;
+  height: 52%;
+}
+
+/* narrower screens, where the cards go two across: the words and my
+   experience side by side, the photo and the animation under them, then
+   the game across the row */
+@media (max-width: 900px) {
+  .about-section {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .about-section__experience {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .about-section__photo {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .about-section__card {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .about-section__game {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
 }
 
 /* the name a size that fits the box */
 .about-section__stage .home-intro__name,
 .about-section__stage .name-logo {
-  font-size: clamp(2rem, 4vw, 3.75rem);
+  /* (sized to fill most of the panel's width) */
+  font-size: clamp(1.5rem, 2.4vw, 2.35rem);
   font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 0.95;
-}
-
-.about-section__text {
-  grid-column: 8 / 13;
 }
 
 .about-section__heading {
@@ -41,22 +116,112 @@
   font-weight: 500;
 }
 
+/* its links (in the words and the experience list): no underline, just
+   turning blue on hover (as in the line under my name) */
+.about-section__text a,
+.experience a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.about-section__text a:hover,
+.experience a:hover {
+  color: var(--brand);
+}
+
+/* (the ways to reach me, underlined so they read as links: a thin line
+   sitting a little below the words) */
+.about-section__text .about-section__contact {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* (the cards' subtitles' size) */
 .about-section__text p {
   margin: 0 0 1rem;
-  font-size: 1rem;
+  font-size: 0.9rem;
   line-height: 1.55;
   color: var(--muted);
 }
 
-/* phones: the words under the box */
+/* phones: the words, then my experience, each across the row, and the two
+   boxes side by side under them */
 @media (max-width: 700px) {
   .about-section {
-    grid-template-columns: 1fr;
     padding: 1rem var(--gutter) 4rem;
   }
-
-  .about-section__stage,
-  .about-section__text {
+  .about-section .about-section__text {
     grid-column: 1 / -1;
+    grid-row: 1;
   }
+  .about-section .about-section__experience {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  /* (the boxes last, side by side) */
+  .about-section .about-section__photo,
+  .about-section .about-section__card {
+    grid-row: 3;
+  }
+  .about-section .about-section__game {
+    grid-row: 4;
+  }
+}
+
+/* my experience: a list, each line the place and my role, and when on
+   the right */
+.experience {
+  /* (the first line's top level with the photo's top) */
+  margin: -0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.experience__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+}
+
+/* (all of it the cards' subtitles' size: the place in the text's colour,
+   my role and when in grey) */
+.experience__what,
+.experience__when {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.experience__what {
+  min-width: 0;
+}
+
+.experience__role,
+.experience__when {
+  color: var(--muted);
+}
+
+.experience__when {
+  /* (top right, level with the place's name) */
+  align-self: start;
+  white-space: nowrap;
+}
+
+/* Hamming's name the way its logo has it: Switzer (loaded in index.html),
+   medium, set a little tight */
+.experience__name--hamming {
+  font-family: 'Switzer', sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+/* AUAV Tech's name the way its site has it beside its logo: the visitor's
+   own system font, semibold */
+.experience__name--auav {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell,
+    'Helvetica Neue', sans-serif;
+  font-weight: 600;
 }

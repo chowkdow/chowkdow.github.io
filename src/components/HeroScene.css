@@ -169,17 +169,14 @@ html:has(.hero-scene--page) {
 
 .home-intro {
   display: grid;
-  /* the About tab's own grid (AboutSection.css), so the line about me
-     starts where the words there do */
   grid-template-columns: repeat(12, 1fr);
-  /* the name and the line about me centred on each other, across */
-  align-items: center;
   gap: 1rem;
-  padding: 3.5rem var(--hero-side) 3.5rem;
+  /* (less above than below: the header's own space already sits over it) */
+  padding: 2rem var(--hero-side) 3.5rem;
 }
 
 .home-intro__name {
-  grid-column: 1 / 8;
+  grid-column: 1 / 7;
   margin: 0;
   font-size: clamp(2.75rem, 6vw, 5.5rem);
   font-weight: 400;
@@ -199,26 +196,6 @@ html:has(.hero-scene--page) {
   background: currentColor;
   position: relative;
   bottom: -0.009em;
-}
-
-.home-intro__about {
-  grid-column: 8 / 13;
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-/* the links: no underline, just turning blue on hover */
-.home-intro__about a {
-  color: inherit;
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.home-intro__about a:hover {
-  /* the header links' blue */
-  color: var(--brand);
 }
 
 /* a place I've worked: its logo, a little smaller than the text, sitting
@@ -255,8 +232,33 @@ html:has(.hero-scene--page) {
   --h: 0.8em;
   height: var(--h);
   width: calc(var(--h) * 129 / 25);
-  margin: 0 0.05em;
+  /* (no gap after it: its comma comes straight after) */
+  margin: 0 0 0 0.05em;
   vertical-align: calc(var(--h) * -0.04);
+}
+
+/* UW Blueprint's wordmark (its mark, then "blueprint"): its lowercase
+   letters the height of the text's (they're 46% of the logo's height, the
+   text's about half an em), sitting on the line (their baseline is 24% up
+   from the logo's bottom) */
+.org__logo--blueprint {
+  --h: 1.08em;
+  height: var(--h);
+  width: calc(var(--h) * 504 / 98);
+  margin: 0 0 0 0.05em;
+  vertical-align: calc(var(--h) * -0.245);
+}
+
+/* Ontario's wordmark ("Ontario", then the trillium in its rounded square):
+   its capitals a touch under the text's (they're 52% of the logo's
+   height), sitting on the line (their baseline is 18% up from the logo's
+   bottom) */
+.org__logo--ontario {
+  --h: 1.25em;
+  height: var(--h);
+  width: calc(var(--h) * 637 / 162);
+  margin: 0 0 0 0.05em;
+  vertical-align: calc(var(--h) * -0.18);
 }
 
 /* the scene takes whatever height's left: it's sized to it (and drawn to
@@ -274,15 +276,14 @@ html:has(.hero-scene--page) {
   clip-path: inset(0 var(--hero-side) var(--hero-band) var(--hero-side));
 }
 
-/* phones: the line about me goes under the name */
+/* phones: the name across the whole width */
 @media (max-width: 700px) {
   .home-intro {
     grid-template-columns: 1fr;
     gap: 1rem;
     padding-top: 2rem;
   }
-  .home-intro__name,
-  .home-intro__about {
+  .home-intro__name {
     grid-column: 1 / -1;
   }
 }

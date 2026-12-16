@@ -109,3 +109,19 @@ h1, h2, h3 {
   background-size: 200px 200px;
   mix-blend-mode: overlay;
 }
+
+/* switching light and dark: every part's own colour fade is off, so the
+   page changes together - one crossfade of the whole screen (see the
+   switch in Header.jsx), half a second */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+  animation-timing-function: ease;
+}
