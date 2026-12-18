@@ -149,7 +149,7 @@ export default function AboutSection() {
                 <li className="work-grid__tag work-grid__tag--try">Try it!</li>
               </ul>
             </div>
-            <p className="work-grid__blurb">Dodge the geese on the way to class</p>
+            <p className="work-grid__blurb">My walk to class every spring at Waterloo</p>
           </div>
         </div>
       )}

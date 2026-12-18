@@ -1,132 +1,130 @@
-// the GP member experience case study (Carta). A frame to fill in: the
-// same story shape as BDC - what it was, the problem, the challenges and
-// the decisions they led to, what shipped - with every line still to write
-// marked `draft` (it shows grey and in italics) and every picture still to
-// add a `visual` with a `note` saying what should go there
+// the GP member dashboard case study (Carta): the finished page shown first,
+// then the usage tracking. Visuals come from the coded rebuild and its clips
+// (made-up data)
+import GreenStripes from '../components/GreenStripes.jsx'
+
+const D = '/case-studies/gp/'
+
 export default {
   slug: 'gp',
   // (also its title on the home page)
   title: 'Making the GP member experience more useful',
   facts: [
-    { label: 'Timeline', value: ['To fill'] },
-    { label: 'Role', value: ['To fill'] },
-    { label: 'Team', value: ['To fill'] },
-    { label: 'Skills', value: ['Frontend', 'To fill'] },
+    { label: 'Timeline', value: ['Sep – Oct 2026'] },
+    { label: 'Role', value: ['Design Technologist Intern'] },
+    { label: 'Team', value: ['Senior Product Manager', 'Senior Product Designer', 'Senior Software Engineer\u00a0I', 'Director of Design'] },
+    { label: 'Skills', value: ['Frontend', 'QA', 'Usage tracking'] },
   ],
-  // the dashboard as it is on its tile on the home page, for now
+  // the same as its box on the home page: the dashboard's window over deep
+  // green stripes with a slant of light through them
   cover: {
-    image: '/photos/gp-dashboard-2.png',
-    alt: 'The GP member dashboard: total value, a chart of value by quarter, and valuation changes, carry drivers and recent documents',
-    background: '#f6f6f6',
+    image: '/photos/gp-dashboard-card.png',
+    alt: 'The new GP member dashboard: total value, a quarterly value chart, and valuation changes, carry drivers and recent documents',
+    shadow: true,
+    Scene: GreenStripes,
+    background: '#3a6850',
   },
   sections: [
     {
       id: 'overview',
       label: 'Overview',
-      heading: 'To write: one sentence on what the GP member experience is',
+      heading: 'GP members open this page to see what they own across a firm.',
       blocks: [
         {
           type: 'text',
-          draft: true,
-          body: ['Two or three sentences of context: who GP members are, what they come to Carta to see, and where this work sits.'],
+          body: [
+            'The GP member dashboard is where a general partner checks their carry, capital and documents across all of a firm’s entities. In fall 2026 the team rebuilt it, and on November 2 every GP member got the new version.',
+          ],
         },
         {
           type: 'point',
-          draft: true,
-          title: 'To write: the problem with how it was, as one sentence.',
-          body: ['A line or two of detail on why that mattered.'],
+          title: 'I took the new designs into frontend code and helped fix bugs before launch.',
+          body: [
+            'For four weeks I built the designs in the frontend and fixed bugs as reviewed pull requests, working closely with an engineer on the GP entity team. I also set up the usage tracking for the new views.',
+          ],
         },
         {
-          type: 'point',
-          draft: true,
-          title: 'To write: your role, as one sentence.',
-          body: ['What you owned, and who you worked with.'],
+          type: 'stats',
+          items: [
+            { value: '30+', label: 'Fixes shipped in four weeks' },
+            { value: '~2,500', label: 'People using the dashboard' },
+            { value: '61%', label: 'Of new users tried an interactive part' },
+          ],
         },
       ],
     },
     {
       id: 'solution',
       label: 'Solution',
-      heading: 'To write: the solution in one sentence',
+      heading: 'One page that explains what a GP’s stake is worth and why',
       blocks: [
-        { type: 'visual', note: 'The new member experience, full screen and crisp' },
         {
-          type: 'pair',
-          visuals: [
-            { note: 'Close-up: one key part of it', caption: 'What it is, in a line' },
-            { note: 'Close-up: another key part', caption: 'What it is, in a line' },
+          type: 'visual',
+          wide: true,
+          video: `${D}old-to-new.webm`,
+          aspect: '16 / 9',
+          inset: true,
+          caption: 'The September page, then the new one',
+        },
+        {
+          type: 'point',
+          title: 'A Total value panel replaced four loose figures.',
+          body: [
+            'It leads with the total and the gain, with Commitment, Contributed, Distributed and NAV sitting underneath. For firms that have them, NAV opens up into capital, carry and B-1.',
           ],
         },
+        {
+          type: 'visual',
+          video: `${D}total-value.webm`,
+          aspect: '16 / 10',
+          inset: true,
+          caption: 'The Total value panel',
+        },
+        {
+          type: 'point',
+          title: 'A quarterly chart shows how value moved.',
+          body: ['Stacked bars split each quarter by where the value came from, and a toggle restacks them by entity instead.'],
+        },
+        {
+          type: 'visual',
+          video: `${D}value-chart.webm`,
+          aspect: '16 / 9',
+          inset: true,
+          caption: 'Hovering a quarter, then restacking by entity',
+        },
+        {
+          type: 'point',
+          title: 'Three new cards show what changed recently.',
+          body: ['Valuation changes, Top 5 Carry Drivers and Recent documents each give a quick snapshot, and each one opens into a full list.'],
+        },
+        {
+          type: 'visual',
+          video: `${D}activity-cards.webm`,
+          aspect: '16 / 9',
+          inset: true,
+          caption: 'The three activity cards',
+        },
       ],
     },
     {
-      id: 'start',
-      label: 'Starting point',
-      heading: 'To write: what was wrong with it before, as one sentence',
+      id: 'tracking',
+      label: 'Tracking',
+      heading: 'I set up tracking so the team could see what people used.',
       blocks: [
         {
           type: 'text',
-          draft: true,
-          body: ['How you found out, and what you saw.'],
-        },
-        { type: 'visual', note: 'Before: the old member experience' },
-        {
-          type: 'point',
-          kicker: 'Problem statement',
-          draft: true,
-          title: 'How might we ... ?',
-          body: [],
-        },
-      ],
-    },
-    {
-      id: 'process',
-      label: 'Process',
-      heading: 'To write: how you worked through it, as one sentence',
-      blocks: [
-        {
-          type: 'point',
-          kicker: 'Challenge',
-          draft: true,
-          title: 'To write: a challenge or constraint you hit.',
-          body: ['A line or two on why it was hard.'],
+          body: [
+            'Events fire when someone uses the chart, opens the summary help tooltips, downloads a document or clicks any View all. They went live on October 8.',
+          ],
         },
         {
-          type: 'point',
-          kicker: 'Decision',
-          draft: true,
-          title: 'To write: what you decided because of it.',
-          body: ['A line or two on how that played out.'],
+          type: 'stats',
+          items: [
+            { value: '712', label: 'People hovered the value chart' },
+            { value: '498', label: 'Opened the summary help tooltips' },
+            { value: '~30%', label: 'More interactions per person after launch' },
+          ],
         },
-        { type: 'visual', note: 'The exploration: options you tried, or the iterations side by side' },
-        {
-          type: 'point',
-          kicker: 'Challenge',
-          draft: true,
-          title: 'To write: a second challenge, if there was one.',
-          body: ['A line or two on why it was hard.'],
-        },
-        {
-          type: 'point',
-          kicker: 'Decision',
-          draft: true,
-          title: 'To write: what you decided because of it.',
-          body: ['A line or two on how that played out.'],
-        },
-        { type: 'visual', note: 'Whatever best shows that decision' },
-      ],
-    },
-    {
-      id: 'outcome',
-      label: 'Outcome',
-      heading: 'To write: what shipped and what changed, as one sentence',
-      blocks: [
-        {
-          type: 'text',
-          draft: true,
-          body: ['Any numbers, feedback or results.'],
-        },
-        { type: 'visual', note: 'The shipped experience in use' },
       ],
     },
     {
@@ -136,9 +134,24 @@ export default {
       blocks: [
         {
           type: 'point',
-          draft: true,
-          title: 'To write: a lesson, as one full sentence.',
-          body: ['One or two lines on what it taught you.'],
+          title: 'I learned to focus on smaller pull requests.',
+          body: [
+            'Keeping each one small kept it scoped, made it easier for engineers to review and lowered the risk, so my changes got reviewed and merged much faster.',
+          ],
+        },
+        {
+          type: 'point',
+          title: 'A new feature only makes sense in the context of the page.',
+          body: [
+            'My local build often showed a new feature on its own on a blank white page, which hid a lot. The GP dashboard has a dark mode toggle, for example, but my local build had nothing like it, so I didn’t even think about dark mode until I had to go back and fix the bug.',
+          ],
+        },
+        {
+          type: 'point',
+          title: 'Thank you!',
+          body: [
+            'A huge thank you to Mica, Cyrielle, Tammy and Greg, the team I worked with on this. They gave me so much help on my work and such clear direction along the way that the whole process felt super smooth.',
+          ],
         },
       ],
     },

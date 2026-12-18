@@ -64,14 +64,12 @@ export function starterStudy(project) {
         blocks: [
           {
             type: 'point',
-            kicker: 'Challenge',
             draft: true,
             title: 'To write: a challenge or constraint you hit.',
             body: ['A line or two on why it was hard.'],
           },
           {
             type: 'point',
-            kicker: 'Decision',
             draft: true,
             title: 'To write: what you decided because of it.',
             body: ['A line or two on how that played out.'],

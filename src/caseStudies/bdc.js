@@ -169,7 +169,6 @@ export default {
         },
         {
           type: 'point',
-          kicker: 'Challenge',
           title: 'We had a tight timeline and limited access to participants.',
           body: [
             'We recruited through internal referrals and fit 12 sessions with branch managers and the stakeholders BDC supports into the time we had.',
@@ -177,7 +176,6 @@ export default {
         },
         {
           type: 'point',
-          kicker: 'Decision',
           title: 'So we mixed one-on-one and group interviews.',
           body: [
             'One-on-ones gave us depth on individual perspectives. Group sessions gave us shared discussion and broader alignment across stakeholders.',
@@ -231,7 +229,6 @@ export default {
       blocks: [
         {
           type: 'point',
-          kicker: 'Challenge',
           title: 'The themes were hard to summarise for handoff.',
           body: [
             "Many insights overlapped across themes and were missing the context of anyone's actual workflow.",
@@ -239,7 +236,6 @@ export default {
         },
         {
           type: 'point',
-          kicker: 'Decision',
           title: 'So I reframed the findings as user stories.',
           body: [
             'Each story is one concrete thing someone needed to do and the data they needed to do it. That turned the research into requirements the next team could pick up and build.',

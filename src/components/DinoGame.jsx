@@ -20,6 +20,7 @@ const GOOSE_HEIGHT = 36
 const CLOUD_COUNT = 4
 const CLOUD_WIDTH = 90
 const CLOUD_HEIGHT = 43
+const CLOUD_GAP = 260 // between the clouds, across
 const GRASS_LIGHT_FRACTION = 0.12
 const GRASS_FRACTION = 0.1
 const FLOWER_SPACING = 96
@@ -61,7 +62,7 @@ function buildCourse(width, groundY) {
   const school = { x: lastGooseX + SCHOOL_GAP, w: SCHOOL_WIDTH, h: SCHOOL_HEIGHT }
   const CLOUD_Y_FRACTIONS = [0.12, 0.32, 0.2]
   const clouds = Array.from({ length: CLOUD_COUNT }, (_, i) => ({
-    x: width * 0.45 + i * 260,
+    x: width * 0.45 + i * CLOUD_GAP,
     y: 10 + CLOUD_Y_FRACTIONS[i % CLOUD_Y_FRACTIONS.length] * groundY,
     w: CLOUD_WIDTH,
   }))
@@ -98,6 +99,7 @@ export default function DinoGame({
   const stateRef = useRef(null)
   const jumpRef = useRef(null)
   const startRef = useRef(null)
+  const homeRef = useRef(null)
   const [phase, setPhase] = useState('idle')
 
   useEffect(() => {
@@ -111,7 +113,9 @@ export default function DinoGame({
     const groundY = height * GROUND_Y_RATIO
 
     function resetState() {
-      const { geese, school, clouds } = buildCourse(width, groundY)
+      const { geese, school, clouds: fresh } = buildCourse(width, groundY)
+      // (the clouds carry on from where they are)
+      const clouds = stateRef.current ? stateRef.current.clouds : fresh
       stateRef.current = {
         runnerY: groundY - runnerSize + RUNNER_VISUAL_PAD,
         velocity: 0,
@@ -156,6 +160,8 @@ export default function DinoGame({
     // Start: the run begins with the runner standing on the grass (a jump
     // only comes with the next click or key)
     startRef.current = () => setLivePhase('running')
+    // home: back to the Start screen, the course set up afresh
+    homeRef.current = resetState
 
     // the keys only jump once a game is under way (started with a click), so
     // the rest of the time the space bar still scrolls the page
@@ -219,9 +225,6 @@ export default function DinoGame({
           }
         })
         s.school.x -= SPEED * dt
-        s.clouds.forEach((cloud) => {
-          cloud.x -= SPEED * 0.3 * dt
-        })
 
         const runnerInset = runnerSize * insetShare
         const runnerBox = {
@@ -256,6 +259,17 @@ export default function DinoGame({
 
       const isIdle = s.phase === 'idle'
 
+      // the clouds drift left all the time - slowly behind the Start, won
+      // and lost cards, faster while running - each coming back round from
+      // the other side once it's gone off one
+      const cloudSpeed = s.phase === 'running' ? -SPEED * 0.3 : -SPEED * 0.08
+      const loop = Math.max(width + CLOUD_WIDTH, s.clouds.length * CLOUD_GAP)
+      s.clouds.forEach((cloud) => {
+        cloud.x += cloudSpeed * dt
+        if (cloud.x + cloud.w < 0) cloud.x += loop
+        else if (cloud.x > loop - cloud.w) cloud.x -= loop
+      })
+
       if (runnerRef.current) {
         // (spin: the turns while in the air, fast off the ground and
         // easing into the landing - square again as it touches down)
@@ -286,7 +300,7 @@ export default function DinoGame({
         if (!el) return
         el.style.transform = `translate(${cloud.x}px, ${cloud.y}px)`
         el.style.visibility =
-          !isIdle && cloud.x + cloud.w > 0 && cloud.x < width ? 'visible' : 'hidden'
+          cloud.x + cloud.w > 0 && cloud.x < width ? 'visible' : 'hidden'
       })
 
       ctx.clearRect(0, 0, width, height)
@@ -295,7 +309,7 @@ export default function DinoGame({
 
       if (!isIdle) {
         const scoreText = `${Math.min(s.cleared, GEESE_COUNT)}/${GEESE_COUNT}`
-        ctx.font = '700 14px Figtree, sans-serif'
+        ctx.font = '500 14px Figtree, sans-serif'
         const textWidth = ctx.measureText(scoreText).width
         const badgeW = textWidth + 24
         const badgeH = 32
@@ -335,20 +349,23 @@ export default function DinoGame({
   const buttonRadius = 0
   const titleType = { fontSize: '1.05rem', fontWeight: 500, lineHeight: 1.3, color: '#111111' }
   const blurbType = { fontSize: '0.9rem', fontWeight: 400, lineHeight: 1.4, color: '#666666' }
+  // a key drawn as a little grey square-cornered box, for the how-to-play line
+  const keyType = { display: 'inline-block', padding: '0.05rem 0.4rem', fontFamily: 'inherit', fontSize: 'inherit', lineHeight: 1.4, color: '#111111', background: '#eeeeee' }
   const cardPadding = '1.35rem 2.2rem'
   const buttonGap = '1.1rem'
   const flowers = buildFlowers(width, height * GROUND_Y_RATIO, height)
 
   function handleReplay() {
     const groundY = height * GROUND_Y_RATIO
-    const { geese, school, clouds } = buildCourse(width, groundY)
+    const { geese, school } = buildCourse(width, groundY)
     stateRef.current = {
       runnerY: groundY - runnerSize + RUNNER_VISUAL_PAD,
       velocity: 0,
       onGround: true,
       geese,
       school,
-      clouds,
+      // (the clouds carry on from where they are)
+      clouds: stateRef.current.clouds,
       cleared: 0,
       phase: 'running',
     }
@@ -454,6 +471,21 @@ export default function DinoGame({
       >
         {runner}
       </div>
+      {/* a home button in the top left corner while playing (the score's
+          in the right): back to the Start screen */}
+      {phase !== 'idle' && (
+        <button
+          type="button"
+          className="goose-game__home"
+          aria-label="Back to the start screen"
+          onClick={() => homeRef.current && homeRef.current()}
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            {/* a filled house: the roof and walls in one, a door cut out */}
+            <path d="M8 1.8L1.5 7.3l1 1.15 0.9-0.76V14h3.6V10.2h2V14h3.6V7.69l0.9 0.76 1-1.15L8 1.8Z" fill="currentColor" />
+          </svg>
+        </button>
+      )}
       {phase === 'idle' && (
         <div
           style={{
@@ -488,9 +520,11 @@ export default function DinoGame({
                 
               }}
             >
-              Geese are everywhere on campus.
-              <br />
-              Dodge your way to class!
+              Dodge the geese on your way to class!
+            </p>
+            {/* (how to play: the same size as the story, a little apart from it) */}
+            <p style={{ margin: '0.9rem 0 0', ...blurbType, textAlign: 'center' }}>
+              Press <kbd style={keyType}>space</kbd> or <kbd style={keyType}>↑</kbd> to jump
             </p>
             <button
               type="button"

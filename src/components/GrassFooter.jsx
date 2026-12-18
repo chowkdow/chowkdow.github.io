@@ -15,10 +15,14 @@ const FLOWER_HEX = ['#eecf3a', '#f4da5c', '#e7c32f']
 const FLOWER_NIGHT_HEX = ['#9c8a35', '#a59545', '#8f7d2c']
 const FLOWER_CENTER_HEX = '#f2c14e'
 const FLOWER_CENTER_NIGHT_HEX = '#86702f'
+// (the ground darkens down into the front, under the darkest blades, so
+// they sit in it rather than on a lighter ground - to about the front
+// blades' own darkest green, eased all the way so there's no edge to it)
 const GROUND_FAR_HEX = '#7cbe5a'
-const GROUND_NEAR_HEX = '#3c8444'
+const GROUND_NEAR_HEX = '#3b8243'
 const GROUND_FAR_NIGHT_HEX = '#2c4640'
-const GROUND_NEAR_NIGHT_HEX = '#1e3528'
+const GROUND_NEAR_NIGHT_HEX = '#1d3427'
+const GROUND_STOPS = 12
 const NEAR_GREEN_HEX = ['#1f4d2a', '#2a6236', '#357340']
 const NEAR_GREEN_NIGHT_HEX = ['#0f2119', '#142a1f', '#1a3326']
 
@@ -58,7 +62,6 @@ const PATH_NEAR = 0.95 // depth (groundY's d) where it comes in at the left edge
 const PATH_FAR = 0.17 // depth it settles at along the hill, just in front of the house
 const PATH_WIDTH = 0.045 // how wide it is, in d
 const PATH_NEAR_WIDEN = 1.4 // extra width in the foreground, where it comes in at the bottom
-const PATH_STRAYS = 0.06 // share of grass blades left growing on it
 const PATH_SPRAY = 2.5 // how wide its speckled edges are, px (The Hill's is 4)
 // the hero's house (public/photos/house.svg), standing in the grass in the
 // middle: how tall (a share of the strip), how far its bottom sinks into
@@ -325,8 +328,14 @@ export default function GrassFooter() {
       const g = c.getContext('2d')
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       const fill = g.createLinearGradient(0, top - h * 0.15, 0, h)
-      fill.addColorStop(0, night ? GROUND_FAR_NIGHT_HEX : GROUND_FAR_HEX)
-      fill.addColorStop(1, night ? GROUND_NEAR_NIGHT_HEX : GROUND_NEAR_HEX)
+      // (many stops along a smooth ease in and out, not a straight line
+      // between two colours, whose ends show as edges)
+      const far = hex(night ? GROUND_FAR_NIGHT_HEX : GROUND_FAR_HEX)
+      const near = hex(night ? GROUND_NEAR_NIGHT_HEX : GROUND_NEAR_HEX)
+      for (let i = 0; i <= GROUND_STOPS; i++) {
+        const t = i / GROUND_STOPS
+        fill.addColorStop(t, css(mix(far, near, t * t * (3 - 2 * t))))
+      }
       g.fillStyle = fill
       g.fillRect(0, 0, w, h)
       g.globalCompositeOperation = 'destination-in'
@@ -355,8 +364,8 @@ export default function GrassFooter() {
         const d = Math.pow(Math.random(), 1 / 1.4)
         if (d > 2 / 3 && Math.random() < NEAR_THIN) continue
         const x = rand(-0.02, 1.02) * w
-        // the path is kept mostly clear, with the odd blade poking through
-        if (onPath(x, d) && Math.random() > PATH_STRAYS) continue
+        // the path is kept clear: no blades growing on it
+        if (onPath(x, d)) continue
         if (Math.random() < FLOWER_SINGLES) {
           addFlower(x, d, (Math.random() * FLOWER_HEX.length) | 0)
           continue

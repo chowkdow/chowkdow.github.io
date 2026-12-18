@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { CASE_STUDIES } from '../caseStudies/index.js'
 import { starterStudy } from '../caseStudies/starter.js'
@@ -13,15 +13,182 @@ import './CaseStudy.css'
 
 // a picture, video, live drawing (`Scene`, with its `props`) or - until
 // it's made - a placeholder saying what goes there
+// words a study explains (its `terms`: { word: { tip, href } }): the first
+// time one shows up in a line it gets a dashed underline, and hovering or
+// focusing it shows what it is, with a link to it
+const Terms = createContext({})
+
+function Rich({ text }) {
+  const terms = useContext(Terms)
+  const words = Object.keys(terms)
+  if (!words.length || typeof text !== 'string') return text
+  const re = new RegExp(`\\b(${words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`)
+  const m = text.match(re)
+  if (!m) return text
+  const t = terms[m[1]]
+  return (
+    <>
+      {text.slice(0, m.index)}
+      <span className="case__term" tabIndex={0}>
+        {m[1]}
+        <span className="case__term-tip" role="tooltip">
+          {t.tip}
+          {t.href && (
+            <a href={t.href} target="_blank" rel="noopener noreferrer">
+              Visit {m[1]} ↗
+            </a>
+          )}
+        </span>
+      </span>
+      {text.slice(m.index + m[1].length)}
+    </>
+  )
+}
+
+// clips in a row you scroll sideways (`layout: 'strip'`), with arrows under
+// it, or all at once in a grid (`columns` across, 3 by default), on one grey
+// panel with a caption under it. With `views` (each a `label`, `aspect`,
+// `videos` and optional item `width`) a switch under it swaps between sets,
+// e.g. the phone and desktop versions of the same screens
+// A looping clip that only loads once it's near the screen, and only plays
+// while it can be seen (`live` false keeps it from loading at all, for a
+// set nobody has opened yet)
+function LazyVideo({ src, title, style, live = true, active = true }) {
+  const ref = useRef(null)
+  const [near, setNear] = useState(false)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !live) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) setNear(true)
+        setSeen(e.intersectionRatio > 0.05)
+      },
+      { rootMargin: '400px 400px', threshold: [0, 0.05] },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [live])
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !near) return
+    if (seen && active) el.play().catch(() => {})
+    else el.pause()
+  }, [near, seen, active])
+  return <video ref={ref} src={near ? src : undefined} title={title} muted loop playsInline preload="auto" style={style} />
+}
+
+function Cards({ block }) {
+  const rows = useRef([])
+  // (sets other than the first load only once they've been opened)
+  const [opened, setOpened] = useState([0])
+  const views = block.views ?? [{ videos: block.videos, aspect: block.aspect }]
+  const [at, setAt] = useState(0)
+  const strip = block.layout === 'strip'
+  const go = (dir) => {
+    const el = rows.current[at]
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.66, behavior: 'smooth' })
+  }
+  const pick = (i) => {
+    if (rows.current[i]) rows.current[i].scrollLeft = 0
+    setOpened((o) => (o.includes(i) ? o : [...o, i]))
+    setAt(i)
+  }
+  return (
+    <figure className={`case__cards${strip ? ' case__cards--strip' : ''}`}>
+      <div className="case__cards-panel" style={{ background: block.background }}>
+        {/* (the switch between sets, in the panel's top right corner) */}
+        {views.length > 1 && (
+          <div className="case__cards-views" role="group" aria-label="Screens">
+            {views.map((v, i) => (
+              <button key={v.label} type="button" aria-pressed={i === at} onClick={() => pick(i)}>
+                {v.label}
+              </button>
+            ))}
+          </div>
+        )}
+        {/* every set stacked in one spot, the picked one faded in over the
+            rest, so switching crossfades instead of jumping */}
+        <div className="case__cards-stack">
+          {views.map((view, vi) => (
+            <div
+              key={view.label ?? vi}
+              ref={(el) => (rows.current[vi] = el)}
+              className={`case__cards-grid${vi === at ? ' is-on' : ''}`}
+              style={{ '--cols': block.columns ?? 3 }}
+              aria-hidden={vi !== at}
+            >
+              {view.videos.map((v) => (
+                <LazyVideo key={v.src} src={v.src} title={v.alt} live={opened.includes(vi)} active={vi === at} style={{ aspectRatio: view.aspect }} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="case__cards-foot">
+        {block.caption && <figcaption className="case__caption">{block.caption}</figcaption>}
+        <div className="case__cards-controls">
+          {strip && (
+            <div className="case__cards-arrows">
+              <button type="button" aria-label="Scroll back" onClick={() => go(-1)}>←</button>
+              <button type="button" aria-label="Scroll on" onClick={() => go(1)}>→</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </figure>
+  )
+}
+
 function Visual({ visual }) {
-  const { src, video, Scene, props, alt = '', note, caption, aspect = '16 / 10' } = visual
+  const { src, video, Scene, props, alt = '', note, caption, aspect = '16 / 10', position, inset, border, frame, speed, link } = visual
+  // (`position`: which part to keep when the box crops it, e.g. 'top'.
+  // `inset`: shown whole inside the grey box with room round it - for white
+  // screens that would otherwise run into the white page. `border`: a light
+  // line round a white screen shown full size, for the same reason)
+  const fit = position ? { objectPosition: position } : undefined
   const made = src || video || Scene
+  // `frame: 'desktop'`: the screen sits in a browser window inside the grey
+  // box; `aspect` is then the screen's own shape
+  if (frame === 'desktop' && (src || video))
+    return (
+      <figure className="case__figure">
+        <div className="case__visual case__visual--framed">
+          <div className="case__window">
+            <div className="case__window-bar" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
+            <div className="case__window-body">
+              <div className="case__window-screen" style={{ aspectRatio: aspect }}>
+                {src && <img src={src} alt={alt} style={fit} />}
+                {video && (
+                  <video
+                    src={video}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    aria-hidden="true"
+                    style={fit}
+                    onLoadedMetadata={speed ? (e) => (e.currentTarget.playbackRate = speed) : undefined}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+        {caption && <figcaption className="case__caption">{caption}</figcaption>}
+      </figure>
+    )
   return (
     <figure className="case__figure">
-      <div className={`case__visual${made ? '' : ' case__visual--todo'}`} style={{ aspectRatio: aspect }}>
+      <div className={`case__visual${made ? '' : ' case__visual--todo'}${inset ? ' case__visual--inset' : ''}${border ? ' case__visual--border' : ''}`} style={{ aspectRatio: aspect }}>
         {Scene && <Scene {...props} />}
-        {src && <img src={src} alt={alt} />}
-        {video && <video src={video} autoPlay muted loop playsInline aria-hidden="true" />}
+        {src && <img src={src} alt={alt} style={fit} />}
+        {video && <video src={video} autoPlay muted loop playsInline aria-hidden="true" style={fit} />}
         {!made && (
           <p className="case__todo">
             <span className="case__todo-label">Visual</span>
@@ -29,7 +196,50 @@ function Visual({ visual }) {
           </p>
         )}
       </div>
-      {caption && <figcaption className="case__caption">{caption}</figcaption>}
+      {caption && (
+        <figcaption className="case__caption">
+          {link ? (
+            <a href={link} target="_blank" rel="noreferrer">
+              {caption} ↗
+            </a>
+          ) : (
+            caption
+          )}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
+// one grey box with a switch in its corner between two or more images of the
+// same thing (e.g. before and after), crossfading between them; the
+// caption follows the one picked
+function Compare({ block }) {
+  const [at, setAt] = useState(0)
+  return (
+    <figure className="case__figure">
+      <div className="case__visual case__compare">
+        <div className="case__cards-views" role="group" aria-label="Show">
+          {block.items.map((it, i) => (
+            <button key={it.label} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>
+              {it.label}
+            </button>
+          ))}
+        </div>
+        <div className="case__compare-stack">
+          {block.items.map((it, i) => (
+            <img
+              key={it.label}
+              src={it.src}
+              alt={it.alt}
+              className={i === at ? 'is-on' : ''}
+              aria-hidden={i !== at}
+              style={{ aspectRatio: block.aspect }}
+            />
+          ))}
+        </div>
+      </div>
+      <figcaption className="case__caption">{block.items[at].caption}</figcaption>
     </figure>
   )
 }
@@ -40,7 +250,9 @@ function Block({ block }) {
       return (
         <div className={`case__text${block.draft ? ' case__text--draft' : ''}`}>
           {block.body.map((p) => (
-            <p key={p}>{p}</p>
+            <p key={p}>
+              <Rich text={p} />
+            </p>
           ))}
         </div>
       )
@@ -54,10 +266,32 @@ function Block({ block }) {
         <div className={`case__point${block.draft ? ' case__point--draft' : ''}`}>
           {block.number != null && <span className="case__point-number">{String(block.number).padStart(2, '0')}</span>}
           {block.kicker && <Badge kind={block.kicker} />}
-          <h3 className="case__point-title">{block.title}</h3>
+          <h3 className="case__point-title">
+            <Rich text={block.title} />
+          </h3>
           {block.body.map((p) => (
-            <p key={p}>{p}</p>
+            <p key={p}>
+              <Rich text={p} />
+            </p>
           ))}
+        </div>
+      )
+    case 'feature':
+      // a smaller highlight: its visual at half width, with what it is and a
+      // line or two about it beside it on the right
+      return (
+        <div className="case__feature">
+          <Visual visual={block.visual} />
+          <div className="case__point">
+            <h3 className="case__point-title">
+              <Rich text={block.title} />
+            </h3>
+            {block.body.map((p) => (
+              <p key={p}>
+                <Rich text={p} />
+              </p>
+            ))}
+          </div>
         </div>
       )
     case 'list':
@@ -82,11 +316,17 @@ function Block({ block }) {
           ))}
         </div>
       )
+    case 'cards':
+      return (
+        <div className={block.wide ? 'case__wide' : undefined}>
+          <Cards block={block} />
+        </div>
+      )
     case 'stats':
       // each number with what it counts under it - or, with a visual over
       // it (`visual`), the number and what it counts as one line, one size
       return (
-        <div className="case__stats">
+        <div className={`case__stats${block.panel ? ' case__stats--panel' : ''}`}>
           {block.items.map((s) => (
             <div key={s.label} className="case__stat">
               {s.visual && <Visual visual={{ aspect: '4 / 3', ...s.visual }} />}
@@ -101,6 +341,20 @@ function Block({ block }) {
                 </>
               )}
             </div>
+          ))}
+        </div>
+      )
+    case 'compare':
+      return <Compare block={block} />
+    case 'quotes':
+      // what people said, set large, with who said it under each
+      return (
+        <div className={`case__quotes${block.panel ? ' case__quotes--panel' : ''}`}>
+          {block.items.map((q) => (
+            <figure key={q.quote} className="case__quote">
+              <blockquote>“{q.quote}”</blockquote>
+              <figcaption>{q.who}</figcaption>
+            </figure>
           ))}
         </div>
       )
@@ -187,12 +441,25 @@ export default function CaseStudy() {
   if (!study) return <Navigate to="/" replace />
   const { cover } = study
 
+  // a section link glides to its section instead of jumping (straight
+  // there for anyone who'd rather have less motion), and still updates the
+  // address so the link can be shared
+  const glide = (e) => {
+    const id = e.currentTarget.getAttribute('href').slice(1)
+    const el = document.getElementById(id)
+    if (!el) return
+    e.preventDefault()
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+    history.replaceState(null, '', `#${id}`)
+  }
+
   return (
     <main className="case page-in">
       {/* the sections, down the left; the one being read marked */}
       <nav className="case__nav" aria-label="Sections">
         <div className="case__nav-inner">
-          {/* back to the work: an arrow in a small black square */}
+          {/* back to the work: just an arrow */}
           <Link to="/#work" className="case__back" aria-label="Back to work" onClick={goBack}>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
@@ -201,7 +468,7 @@ export default function CaseStudy() {
           <ol>
             {study.sections.map((s) => (
               <li key={s.id}>
-                <a href={`#${s.id}`} className={s.id === active ? 'is-active' : undefined}>
+                <a href={`#${s.id}`} className={s.id === active ? 'is-active' : undefined} onClick={glide}>
                   {s.label}
                 </a>
               </li>
@@ -221,6 +488,11 @@ export default function CaseStudy() {
                 {f.value.map((v) =>
                   typeof v === 'string' ? (
                     <dd key={v}>{v}</dd>
+                  ) : v.note ? (
+                    // a small grey line splitting the list (e.g. "With help from")
+                    <dd key={v.note} className="case__fact-note">
+                      {v.note}
+                    </dd>
                   ) : (
                     // a link out, in a new tab
                     <dd key={v.text}>
@@ -253,15 +525,19 @@ export default function CaseStudy() {
           </div>
         </div>
 
-        {study.sections.map((s) => (
-          <section key={s.id} id={s.id} className="case__section">
-            <p className="case__label">{s.label}</p>
-            <h2 className="case__heading">{s.heading}</h2>
-            {s.blocks.map((b, i) => (
-              <Block key={i} block={b} />
-            ))}
-          </section>
-        ))}
+        <Terms.Provider value={study.terms ?? {}}>
+          {study.sections.map((s) => (
+            <section key={s.id} id={s.id} className="case__section">
+              <p className="case__label">{s.label}</p>
+              <h2 className="case__heading">
+                <Rich text={s.heading} />
+              </h2>
+              {s.blocks.map((b, i) => (
+                <Block key={i} block={b} />
+              ))}
+            </section>
+          ))}
+        </Terms.Provider>
       </div>
     </main>
   )

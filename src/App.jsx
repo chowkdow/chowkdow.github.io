@@ -8,6 +8,8 @@ import BlueCursor from './components/BlueCursor.jsx'
 import WorkGrid from './components/WorkGrid.jsx'
 import CaseStudy from './pages/CaseStudy.jsx'
 import { pickHero } from './heroes/index.js'
+// a lab page for trying out visuals, on localhost only (left out of the built
+// site)
 // the intro's styles (and the org logos' the About tab uses), kept with the
 // hero's
 import './components/HeroScene.css'

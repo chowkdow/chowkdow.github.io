@@ -7,7 +7,8 @@
   /* (the big visuals now keep to the column too) */
   --wide: var(--column);
   --case-muted: var(--muted);
-  padding: 5rem var(--hero-side) 9rem;
+  /* (the title sits as far down as the home page's name) */
+  padding: 2rem var(--hero-side) 9rem;
 }
 
 .case__inner {
@@ -37,7 +38,7 @@
    of the case study, so they never sit over the footer */
 .case__nav {
   position: absolute;
-  top: 5rem;
+  top: 2rem;
   bottom: 9rem;
   left: var(--hero-side);
   z-index: 1;
@@ -52,24 +53,19 @@
 }
 
 .case__back {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  display: inline-flex;
   margin-bottom: 1.75rem;
-  background: var(--fg);
-  transition: background 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-/* (the arrow in the page's own colour - white on black by day) */
+/* (just the arrow, in the text's colour - no square behind it) */
 .case__nav .case__back {
-  color: var(--bg);
+  color: var(--fg);
 }
 
 /* hovering it: the brand blue */
 .case__nav .case__back:hover {
-  background: var(--brand);
-  color: #ffffff;
+  color: var(--brand);
 }
 
 .case__nav ol {
@@ -84,13 +80,16 @@
 
 .case__nav a {
   position: relative;
+  display: inline-block;
   /* the rest well faded back, so the one being read stands out */
   color: color-mix(in srgb, var(--fg) 45%, transparent);
-  transition: color 0.2s ease;
+  transition: color 0.2s ease, transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* hovering one: it steps in a little, smoothly */
 .case__nav a:hover {
   color: var(--fg);
+  transform: translateX(0.4rem);
 }
 
 /* the one being read: in full colour, a touch heavier */
@@ -128,7 +127,7 @@
 .case__facts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 1rem 2rem;
   margin: 2.5rem 0 4rem;
   font-size: 0.85rem;
   line-height: 1.45;
@@ -141,6 +140,11 @@
 
 .case__facts dd {
   margin: 0;
+}
+
+.case__facts dd.case__fact-note {
+  margin: 0.6rem 0 0.3rem;
+  color: var(--case-muted);
 }
 
 .case__fact-link {
@@ -420,7 +424,71 @@
   object-fit: cover;
 }
 
+/* (a screen in a browser window, sitting in the grey box) */
+.case__visual--framed {
+  padding: 6%;
+}
+
+.case__window {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 12px 32px -12px rgba(0, 0, 0, 0.18);
+}
+
+.case__window-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  background: #ececec;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.case__window-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+
+.case__window-bar i:nth-child(2) {
+  background: #febc2e;
+}
+
+.case__window-bar i:nth-child(3) {
+  background: #28c840;
+}
+
+.case__window-body {
+  padding: 3%;
+  background: #ffffff;
+}
+
+.case__window-screen {
+  position: relative;
+}
+
+:root[data-theme='dark'] .case__window {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px -12px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme='dark'] .case__window-bar {
+  background: #262b40;
+  border-bottom-color: #31374f;
+}
+
 /* a visual still to make: a dashed box saying what goes in it */
+/* (a white screen shown whole inside the grey box, with room round it) */
+.case__visual--inset img,
+.case__visual--inset video {
+  inset: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+}
+
 .case__visual--todo {
   display: grid;
   place-items: center;
@@ -453,11 +521,347 @@
   color: var(--case-muted);
 }
 
+/* (a switch between images of one thing: room at the top for the switch,
+   the images stacked in one spot and crossfaded) */
+.case__compare {
+  padding: 3.75rem 6% 6%;
+}
+
+.case__compare-stack {
+  display: grid;
+}
+
+.case__visual .case__compare-stack img {
+  position: static;
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.case__visual .case__compare-stack img.is-on {
+  opacity: 1;
+}
+
+/* (`panel`: the numbers or the quotes on the visuals' grey, set larger,
+   so they read as a visual of their own) */
+.case__stats--panel,
+.case__quotes--panel {
+  background: #f6f6f6;
+  padding: 6%;
+}
+
+:root[data-theme='dark'] .case__stats--panel,
+:root[data-theme='dark'] .case__quotes--panel {
+  background: #161a29;
+}
+
+.case__stats--panel {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.25rem 3rem;
+}
+
+.case__stats--panel .case__stat-value {
+  white-space: nowrap;
+}
+
+.case__stats--panel .case__stat-value {
+  font-size: clamp(2.25rem, 5vw, 3rem);
+}
+
+.case__quotes--panel {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2.5rem 3rem;
+}
+
+.case__quotes--panel blockquote {
+  font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+}
+
+/* a light line round a white screen shown full size, so it doesn't run
+   into the white page (drawn on top, so the video can't cover it), with a
+   little white room between the screen and the line */
+.case__visual--border {
+  position: relative;
+  background: #ffffff;
+}
+
+:root[data-theme='dark'] .case__visual--border {
+  background: #ffffff;
+}
+
+.case__visual--border img,
+.case__visual--border video {
+  inset: 4%;
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+}
+
+.case__visual--border::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid #dcdcdc;
+  pointer-events: none;
+}
+
+:root[data-theme='dark'] .case__visual--border::after {
+  border-color: #2e3450;
+}
+
+/* a smaller highlight: the visual a little over half the width, its words
+   beside it on the right, centred against it; one above the other on
+   narrow screens */
+.case__feature {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .case__feature {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+/* a caption that links out */
+.case__caption a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: currentColor;
+}
+
+/* what people said: set large, no boxes, who said it under each */
+.case__quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+}
+
+.case__quote {
+  margin: 0;
+}
+
+.case__quote blockquote {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.case__quote figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--case-muted);
+}
+
 /* two visuals side by side */
 .case__pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
+}
+
+/* clips all playing at once on one grey panel (the home page's darker
+   tile grey): in a grid, or in a row you scroll sideways */
+.case__cards {
+  margin: 0;
+}
+
+.case__cards-panel {
+  position: relative;
+  container-type: inline-size;
+  background: #ebebeb;
+  padding: clamp(1.25rem, 5vw, 4rem);
+}
+
+.case__cards-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: clamp(0.75rem, 2.5vw, 2rem);
+}
+
+/* (the sets on top of each other: the picked one shown, the rest faded
+   out underneath) */
+.case__cards-stack {
+  display: grid;
+}
+
+.case__cards-stack > .case__cards-grid {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+}
+
+.case__cards-stack > .case__cards-grid.is-on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s ease, visibility 0s;
+}
+
+.case__cards--strip .case__cards-panel {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.case__cards--strip .case__cards-grid {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 clamp(1.25rem, 5vw, 4rem);
+  padding: 0 clamp(1.25rem, 5vw, 4rem);
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  scrollbar-width: none;
+}
+
+.case__cards--strip .case__cards-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.case__cards--strip .case__cards-grid video {
+  /* one height for every set, so switching phone and desktop doesn't
+     move the page: about four phones across, or one desktop with the
+     next peeking in */
+  flex: 0 0 auto;
+  height: 52cqw;
+  width: auto;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.case__cards-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.case__cards-controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+  flex-shrink: 0;
+}
+
+.case__cards-arrows {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* (in the panel's top right corner) */
+.case__cards-views {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+  display: flex;
+}
+
+/* the switch between sets: a small segmented control, the picked one dark */
+.case__cards-views button {
+  height: 1.875rem;
+  padding: 0 0.75rem;
+  border: none;
+  background: #ffffff;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.case__cards-views button[aria-pressed='true'] {
+  background: #111111;
+  color: #ffffff;
+}
+
+.case__cards-arrows button {
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  background: #ebebeb;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.case__cards-arrows button:hover {
+  background: #dedede;
+}
+
+/* a word the study explains: dashed underline, and a small tip on hover */
+.case__term {
+  position: relative;
+  text-decoration: underline dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--case-muted, #999);
+  cursor: help;
+  outline: none;
+}
+
+.case__term-tip {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 5;
+  width: max-content;
+  max-width: 17rem;
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  background: #111111;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-3px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+
+/* (a see-through bridge so the pointer can move onto the tip's link) */
+.case__term-tip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 0.5rem;
+}
+
+.case__term:hover .case__term-tip,
+.case__term:focus-within .case__term-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.case__term-tip a {
+  display: block;
+  margin-top: 0.35rem;
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.case__cards-grid video {
+  display: block;
+  /* (rounded, like the screens they come from) */
+  border-radius: 0.75rem;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
 }
 
 
