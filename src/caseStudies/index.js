@@ -2,6 +2,7 @@ import annualReturn from './annualReturn.js'
 import bdc from './bdc.js'
 import cartaHome from './cartaHome.js'
 import gp from './gp.js'
+import hamming from './hamming.js'
 
 // every case study, by the slug in its address (/work/<slug>)
 export const CASE_STUDIES = {
@@ -9,4 +10,5 @@ export const CASE_STUDIES = {
   [bdc.slug]: bdc,
   [cartaHome.slug]: cartaHome,
   [gp.slug]: gp,
+  [hamming.slug]: hamming,
 }
