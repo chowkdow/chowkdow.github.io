@@ -1,10 +1,12 @@
 import PetalGradient from '../components/PetalGradient.jsx'
 import StatSketch from '../components/StatSketch.jsx'
 
-// the BDC initiative dashboard case study: each beat a full sentence that
-// says what happened (a section's heading, or a `point`), then two or three
-// plain sentences of detail, then a visual to show it. Anything still to make is
-// a `visual` with a `note` saying what should go there (and no src yet)
+// the BDC initiative dashboard case study: the new dashboards first, then
+// where it started, the interviews, making sense of the notes and the design
+// decisions that came out of them. Visuals come from the design files (with
+// made-up initiatives and names) and the old dashboard with its labels greyed out
+const D = '/case-studies/bdc/'
+
 export default {
   slug: 'bdc',
   // (also its title on the home page)
@@ -13,7 +15,7 @@ export default {
     { label: 'Timeline', value: ['Nov – Dec 2024', 'May – Aug 2025'] },
     { label: 'Role', value: ['UX Designer'] },
     { label: 'Team', value: ['UX Specialist', 'Data Analyst', 'UX Designer (me)'] },
-    { label: 'Skills', value: ['User research', 'Interviews', 'Data analysis'] },
+    { label: 'Skills', value: ['User research', 'Data analysis', 'UI design'] },
   ],
   // the same dashboard screen and petals as its tile on the home page, the
   // screen shown whole and centred with room round it
@@ -35,21 +37,14 @@ export default {
         {
           type: 'text',
           body: [
-            "The Business Development and Consulting (BDC) unit provides IT solutions and consulting to government branches and ministry partners. Every initiative they support lives in one Power BI dashboard, and it's what they pull up to share updates in client meetings.",
+            'The Business Development and Consulting (BDC) unit provides IT solutions and consulting to Ontario government branches and ministry partners. Every initiative they support lives in one Power BI dashboard, and it’s what they pull up to share updates in client meetings.',
           ],
         },
         {
           type: 'point',
-          title: "The dashboard wasn't made for the meetings it kept showing up in.",
+          title: 'I led the research, then designed the new dashboards.',
           body: [
-            'What it showed was often irrelevant or not something anyone in the room could act on. In practice it was a tracker rather than a tool for client conversations.',
-          ],
-        },
-        {
-          type: 'point',
-          title: 'I set out to learn what each person reading it needed from it.',
-          body: [
-            'I led the research and prototyping behind the new dashboard alongside a UX specialist and a data analyst.',
+            'I worked with a UX specialist and a data analyst to learn what each person reading the dashboard needed from it, then turned that into two new dashboards that shipped in August 2025.',
           ],
         },
         {
@@ -88,65 +83,77 @@ export default {
     {
       id: 'solution',
       label: 'Solution',
-      heading: 'A dashboard built for client meetings rather than tracking',
+      heading: 'A dashboard built for client meetings, not just tracking',
       blocks: [
         {
           type: 'text',
           body: [
-            'The research shaped a new Power BI dashboard. The next co-op team built it and shipped it in August 2025.',
+            'Filters sit down the left, search sits up top and every initiative is in one table, with charts underneath for the bigger picture.',
           ],
         },
         {
           type: 'visual',
-          note: 'The new dashboard, full screen and crisp: filters, totals, the initiative table and the charts',
+          src: `${D}home.webp`,
+          alt: 'The new BDC Initiatives dashboard: filters on the left, totals, the initiative table and two charts',
+          aspect: '1440 / 898',
+          border: true,
+          caption: 'The BDC Initiatives dashboard',
         },
         {
-          type: 'pair',
-          visuals: [
-            { note: 'Close-up: one feature that came straight from a user story', caption: 'What it is, in a line' },
-            { note: 'Close-up: another, e.g. the progress view or a client filter', caption: 'What it is, in a line' },
+          type: 'point',
+          title: 'Every initiative opens into its own page.',
+          body: [
+            'Its status, next steps, people, timeline and classification are all in one place, and the sidebar switches from filters to the list of initiatives so you can move between them.',
           ],
+        },
+        {
+          type: 'visual',
+          src: `${D}details.webp`,
+          alt: 'An initiative’s page: current status, next steps, people, timeline and classification',
+          aspect: '1440 / 898',
+          border: true,
+          caption: 'An initiative’s page',
+        },
+        {
+          type: 'point',
+          title: 'The same layout became a second dashboard.',
+          body: ['The CAC Project Intake dashboard tracks incoming projects with the same sidebar, search and table.'],
+        },
+        {
+          type: 'visual',
+          src: `${D}cac-intake.webp`,
+          alt: 'The CAC Project Intake dashboard, with projects grouped by time period',
+          aspect: '1440 / 898',
+          border: true,
+          caption: 'The CAC Project Intake dashboard',
         },
       ],
     },
     {
       id: 'start',
       label: 'Starting point',
-      heading: 'The dashboard was data-rich but barely used.',
+      heading: 'The old dashboard was data-rich but barely used.',
       blocks: [
         {
           type: 'text',
           body: [
-            "The BDC team came to us because, for all its data, the dashboard wasn't being used in any meaningful way. A few early conversations with the team showed why.",
+            'The BDC team mostly used it to log their own progress, and the branch managers and ministry stakeholders they support rarely found it useful.',
           ],
         },
         {
-          type: 'point',
-          number: 1,
-          title: 'The dashboard logged progress but didn’t drive decisions.',
-          body: ['Teams used it to log their own progress rather than to make decisions with clients.'],
-        },
-        {
-          type: 'point',
-          number: 2,
-          title: 'Everyone wanted something different from it.',
-          body: ['Stakeholders looking at the exact same data expected very different things from it.'],
-        },
-        {
-          type: 'point',
-          number: 3,
-          title: 'The team wanted one source of truth.',
-          body: ['There was real appetite to make it the one accessible place for everything about an initiative.'],
-        },
-        {
-          type: 'point',
-          kicker: 'Problem statement',
-          title: 'How might we redesign the BDC dashboard to support the different goals and information needs of its clients?',
-          body: [],
-        },
-        {
           type: 'visual',
-          note: 'Before: the old dashboard (blur anything sensitive), to set up the contrast with the new one',
+          src: `${D}before.webp`,
+          alt: 'The old Power BI pipeline dashboard: a donut chart and five bar charts, with its labels greyed out',
+          aspect: '2400 / 1339',
+          inset: true,
+          caption: 'Before: the old Power BI dashboard, with its labels greyed out',
+        },
+        {
+          type: 'quotes',
+          items: [
+            { quote: 'There’s so much data here, but I don’t know what I’m supposed to do with it.', who: 'On the old dashboard' },
+            { quote: 'I sometimes use it myself, but I wouldn’t pull it up in a client meeting.', who: 'On using it with clients' },
+          ],
         },
       ],
     },
@@ -157,120 +164,133 @@ export default {
       blocks: [
         {
           type: 'text',
-          body: ['We set three goals for the interviews and turned each one into open-ended questions.'],
-        },
-        {
-          type: 'columns',
-          items: [
-            { title: 'What matters', body: 'What information is most valuable for understanding an initiative and its progress' },
-            { title: 'How it’s used', body: 'How stakeholders use the current dashboard in their day-to-day work' },
-            { title: 'What’s missing', body: 'What stakeholders want improved or added in a new design' },
+          body: [
+            'We wanted to learn what information mattered most for following an initiative, how people used the dashboard today and what they wished it did.',
           ],
         },
         {
           type: 'point',
-          title: 'We had a tight timeline and limited access to participants.',
-          body: [
-            'We recruited through internal referrals and fit 12 sessions with branch managers and the stakeholders BDC supports into the time we had.',
-          ],
+          title: 'Time was tight and people were hard to reach.',
+          body: ['Our timeline was short, and we could only recruit through internal referrals.'],
         },
         {
           type: 'point',
           title: 'So we mixed one-on-one and group interviews.',
           body: [
-            'One-on-ones gave us depth on individual perspectives. Group sessions gave us shared discussion and broader alignment across stakeholders.',
+            'One-on-ones gave us depth, and group sessions got people talking to each other, which let us hear from 19 people in 12 sessions.',
           ],
         },
         {
           type: 'visual',
-          note: 'Who we talked to: the 19 people as a simple map - one-on-ones vs group sessions, by role or branch',
-        },
-        {
-          type: 'visual',
-          note: 'The interview plan: the November 2024 calendar from the old page, cleaned up',
+          src: `${D}interview-plan.webp`,
+          alt: 'The interview plan across November and December 2024',
+          aspect: '2048 / 1317',
+          inset: true,
+          caption: 'The interview plan for November and December 2024',
         },
       ],
     },
     {
       id: 'synthesis',
       label: 'Synthesis',
-      heading: 'We sorted 580 notes three times over.',
+      heading: 'We sorted 580+ notes into 7 themes.',
       blocks: [
         {
           type: 'text',
-          body: ['I cleaned up and consolidated every interview note and then worked through them in three passes.'],
-        },
-        {
-          type: 'steps',
-          items: [
-            { title: 'Map to objectives', body: 'Every note tied back to a research goal as a structured base for the rest.' },
-            { title: 'Code', body: 'Notes colour-coded as challenges, wants, current successes, user stories and critical data.' },
-            { title: 'Affinity map', body: 'Rounds of grouping to surface patterns and themes across stakeholders.' },
+          body: [
+            'I cleaned up every note, tied each one to a research goal and colour-coded them as challenges, wants, successes, user stories and critical data, then grouped them over two rounds of affinity mapping.',
           ],
         },
         {
           type: 'visual',
-          note: 'The three passes as one diagram: raw notes, round one, round two (the flow from the old page, redrawn)',
+          src: `${D}synthesis.webp`,
+          alt: 'Cleaned interview notes, then a first round of grouping by research goal, then a second round into themes',
+          aspect: '2048 / 1477',
+          inset: true,
+          caption: 'From cleaned notes to two rounds of grouping',
         },
         {
-          type: 'stats',
-          items: [
-            { value: '580+', label: 'Notes' },
-            { value: '7', label: 'Key themes' },
-            { value: '39', label: 'Supporting subthemes' },
+          type: 'point',
+          title: 'The themes overlapped and were missing how people actually worked.',
+          body: ['That made them hard to hand to anyone as a list of what to build.'],
+        },
+        {
+          type: 'point',
+          title: 'So I rewrote the findings as 40 user stories.',
+          body: [
+            'Each one is something a person needed to do and the data they needed to do it. Along the way we found 22 data points missing from the pipeline.',
           ],
         },
       ],
     },
     {
-      id: 'findings',
-      label: 'Findings',
-      heading: 'Turning seven themes into something the next team could build from',
+      id: 'design',
+      label: 'Design',
+      heading: 'Three needs shaped the design.',
       blocks: [
         {
           type: 'point',
-          title: 'The themes were hard to summarise for handoff.',
+          title: 'People needed to go from the big picture to one initiative.',
           body: [
-            "Many insights overlapped across themes and were missing the context of anyone's actual workflow.",
+            'Filters, search and the table narrow things down, and hovering a row shows an arrow into that initiative’s page.',
           ],
-        },
-        {
-          type: 'point',
-          title: 'So I reframed the findings as user stories.',
-          body: [
-            'Each story is one concrete thing someone needed to do and the data they needed to do it. That turned the research into requirements the next team could pick up and build.',
-          ],
-        },
-        {
-          type: 'pair',
-          visuals: [
-            { note: 'A theme from the affinity map, as it was', caption: 'Before: a theme' },
-            { note: 'The user stories it turned into', caption: 'After: user stories' },
-          ],
-        },
-        {
-          type: 'stats',
-          items: [
-            { value: '40', label: 'User stories' },
-            { value: '22', label: 'Missing data points found in the pipeline' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'outcome',
-      label: 'Outcome',
-      heading: 'The findings became the new dashboard.',
-      blocks: [
-        {
-          type: 'point',
-          kicker: 'Deliverable',
-          title: 'A UX findings presentation for the next co-op team.',
-          body: ['It became the basis of the new Power BI dashboard that shipped in August 2025.'],
         },
         {
           type: 'visual',
-          note: 'The findings presentation: its cover, or a spread of a few slides',
+          src: `${D}table-hover.webp`,
+          alt: 'The initiative table with its first row highlighted and an arrow on the right',
+          aspect: '2216 / 756',
+          inset: true,
+          caption: 'Hovering a row shows the way in',
+        },
+        {
+          type: 'point',
+          title: 'Teams needed to see what was happening now and what was coming up.',
+          body: ['My first try gave each time period its own column, but the columns got too narrow to hold anything useful.'],
+        },
+        {
+          type: 'visual',
+          src: `${D}timeline-columns.webp`,
+          alt: 'Four narrow tables side by side, for 0–2 months, 2–6 months, 6–12 months and other opportunities',
+          aspect: '2400 / 511',
+          inset: true,
+          caption: 'First try: a column for each time period',
+        },
+        {
+          type: 'point',
+          title: 'So one table filters by time period instead.',
+          body: ['A switch above the table moves between the next two months, two to six, six to twelve and everything else.'],
+        },
+        {
+          type: 'visual',
+          src: `${D}timeline-tabs.webp`,
+          alt: 'One table with a switch above it for 0–2 months, 2–6 months, 6–12 months and other opportunities',
+          aspect: '2216 / 866',
+          inset: true,
+          caption: 'One table with a time period switch',
+        },
+        {
+          type: 'point',
+          title: 'Too many filters crowded the top of the page.',
+          body: ['So they moved into a sidebar, and search got its own spot in the header.'],
+        },
+        {
+          type: 'compare',
+          aspect: '1440 / 959',
+          items: [
+            {
+              label: 'Before',
+              src: `${D}home-first.webp`,
+              alt: 'The first layout, with a search box and a row of filters above the table',
+              caption: 'Before: a row of filters across the top',
+            },
+            {
+              label: 'After',
+              src: `${D}home.webp`,
+              alt: 'The final layout, with filters in a sidebar and search in the header',
+              caption: 'After: filters in a sidebar and search in the header',
+            },
+          ],
         },
       ],
     },
@@ -281,15 +301,24 @@ export default {
       blocks: [
         {
           type: 'point',
-          title: 'To write: a lesson, as one full sentence.',
-          body: ['One or two lines on what it taught you.'],
-          draft: true,
+          title: 'Research shapes the solution, not just the design.',
+          body: [
+            'The interviews didn’t only change how the dashboard looks. They showed people needed drill-down and a timeline, and they turned up 22 data points the pipeline was missing.',
+          ],
         },
         {
           type: 'point',
-          title: 'To write: a second lesson.',
-          body: ['One or two lines on what you’d do differently next time.'],
-          draft: true,
+          title: 'Constraints are design opportunities.',
+          body: [
+            'With little time and hard-to-reach people, mixing group sessions with one-on-ones let us hear from more people than one-on-ones alone ever could.',
+          ],
+        },
+        {
+          type: 'point',
+          title: 'Handoff is part of the design.',
+          body: [
+            'Writing the findings as user stories meant anyone could pick them up and build from them, without needing me in the room to explain.',
+          ],
         },
       ],
     },
