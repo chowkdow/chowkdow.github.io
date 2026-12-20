@@ -103,6 +103,25 @@ export const PLAYGROUND = [
     background: '#f2f3ec',
   },
   {
+    // the piano (and its flowers) on lavender, on repeat
+    slug: 'presto',
+    // its short name and one line about it, under its box
+    name: 'Presto',
+    blurb: 'Find and book piano lessons',
+    title: 'Presto, a discovery and booking app for piano lessons',
+    tags: ['Mobile'],
+    // two of its screens on phones, both whole, side by side and
+    // staggered: the splash a little higher on the left, the sign up lower
+    // on the right, each casting a shadow down to the right
+    image: '/photos/presto-screens.png',
+    alt: "Two Presto screens on phones: the splash with the app's calendar icon, and the sign up with a grand piano on a keyboard path",
+    // on a soft, blurred room of light: boxy blocks of slate blue, plum
+    // and mauve-pink standing on a pale lilac floor, a bright glow between
+    // them (SoftBlocks.jsx)
+    Scene: SoftBlocks,
+    background: '#e6def3',
+  },
+  {
     // (the same title as its case study's)
     slug: gp.slug,
     // its short name and one line about it, under its box
@@ -123,20 +142,6 @@ export const PLAYGROUND = [
     background: '#3a6850',
   },
   {
-    slug: 'aristotle-mascot',
-    // its short name and one line about it, under its box
-    name: 'Aristotle Mascot',
-    blurb: 'Bringing the apple to life',
-    title: 'Bringing the Aristotle mascot to life',
-    tags: ['Motion', 'Illustration'],
-    // the apple rolling in, thinking, reading, writing and rolling out,
-    // over and over, over a green valley with cloud pouring in at its far
-    // end (a square from the photo by Joseph Liu on Unsplash)
-    Scene: AristotleRoll,
-    background: "#7fa64a url('/photos/mascot-clouds.jpg') center / cover",
-  },
-  {
-    // beside the mascot
     slug: 'wall-of-love',
     // its short name and one line about it, under its box
     name: 'Wall of Love',
@@ -174,23 +179,22 @@ export const PLAYGROUND = [
     interactive: true,
   },
   {
-    // the piano (and its flowers) on lavender, on repeat
-    slug: 'presto',
+    slug: 'aristotle-mascot',
     // its short name and one line about it, under its box
-    name: 'Presto',
-    blurb: 'Find and book piano lessons',
-    title: 'Presto, a discovery and booking app for piano lessons',
-    tags: ['Mobile'],
-    // two of its screens on phones, both whole, side by side and
-    // staggered: the splash a little higher on the left, the sign up lower
-    // on the right, each casting a shadow down to the right
-    image: '/photos/presto-screens.png',
-    alt: "Two Presto screens on phones: the splash with the app's calendar icon, and the sign up with a grand piano on a keyboard path",
-    // on a soft, blurred room of light: boxy blocks of slate blue, plum
-    // and mauve-pink standing on a pale lilac floor, a bright glow between
-    // them (SoftBlocks.jsx)
-    Scene: SoftBlocks,
-    background: '#e6def3',
+    name: 'Aristotle Mascot',
+    blurb: 'Bringing the apple to life',
+    title: 'Bringing the Aristotle mascot to life',
+    tags: ['Motion', 'Illustration'],
+    // its case study's facts, until it has a file of its own
+    timeline: 'July 2026',
+    role: 'Design Engineer Intern',
+    team: ['Founding Design Engineer', 'Cofounder', 'Design Engineer Intern'],
+    comingSoon: true,
+    // the apple rolling in, thinking, reading, writing and rolling out,
+    // over and over, over a green valley with cloud pouring in at its far
+    // end (a square from the photo by Joseph Liu on Unsplash)
+    Scene: AristotleRoll,
+    background: "#7fa64a url('/photos/mascot-clouds.jpg') center / cover",
   },
   {
     // empty until there's a still or recording of it

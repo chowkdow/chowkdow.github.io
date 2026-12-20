@@ -10,9 +10,9 @@ export function starterStudy(project) {
     slug: project.slug,
     title: project.title,
     facts: [
-      { label: 'Timeline', value: ['To fill'] },
-      { label: 'Role', value: ['To fill'] },
-      { label: 'Team', value: ['To fill'] },
+      { label: 'Timeline', value: [project.timeline ?? 'To fill'] },
+      { label: 'Role', value: [project.role ?? 'To fill'] },
+      { label: 'Team', value: project.team ?? ['To fill'] },
       { label: 'Skills', value: project.tags ?? ['To fill'] },
       // a live version of it, if there is one
       ...(project.url ? [{ label: 'Live', value: [{ text: 'See it live', href: project.url }] }] : []),
@@ -25,7 +25,11 @@ export function starterStudy(project) {
       fit: project.fit,
       background: project.background ?? '#f2f2f2',
     },
-    sections: [
+    // (`comingSoon`: just the cover and its facts, with a line saying the
+    // write up is on its way, in place of the draft story)
+    sections: project.comingSoon
+      ? [{ id: 'soon', label: 'Coming soon', heading: 'Case study coming soon', blocks: [] }]
+      : [
       {
         id: 'overview',
         label: 'Overview',
