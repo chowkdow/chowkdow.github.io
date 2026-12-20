@@ -142,10 +142,12 @@ function Cards({ block }) {
 }
 
 function Visual({ visual }) {
-  const { src, video, Scene, props, alt = '', note, caption, aspect = '16 / 10', position, inset, border, frame, speed, link } = visual
+  const { src, video, Scene, props, alt = '', note, caption, aspect = '16 / 10', position, inset, border, frame, speed, link, light } = visual
   // (`position`: which part to keep when the box crops it, e.g. 'top'.
   // `inset`: shown whole inside the grey box with room round it - for white
-  // screens that would otherwise run into the white page. `border`: a light
+  // screens that would otherwise run into the white page. `light`: keeps
+  // its light grey box in dark mode too, for a see-through picture with dark
+  // words on it. `border`: a light
   // line round a white screen shown full size, for the same reason)
   const fit = position ? { objectPosition: position } : undefined
   const made = src || video || Scene
@@ -185,7 +187,7 @@ function Visual({ visual }) {
     )
   return (
     <figure className="case__figure">
-      <div className={`case__visual${made ? '' : ' case__visual--todo'}${inset ? ' case__visual--inset' : ''}${border ? ' case__visual--border' : ''}`} style={{ aspectRatio: aspect }}>
+      <div className={`case__visual${made ? '' : ' case__visual--todo'}${inset ? ' case__visual--inset' : ''}${border ? ' case__visual--border' : ''}${light ? ' case__visual--light' : ''}`} style={{ aspectRatio: aspect }}>
         {Scene && <Scene {...props} />}
         {src && <img src={src} alt={alt} style={fit} />}
         {video && <video src={video} autoPlay muted loop playsInline aria-hidden="true" style={fit} />}

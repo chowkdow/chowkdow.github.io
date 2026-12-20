@@ -170,6 +170,7 @@ export default {
           alt: 'The interview plan across November and December 2024',
           aspect: padded(2048, 1317),
           inset: true,
+          light: true,
           caption: 'The interview plan for November and December 2024',
         },
       ],

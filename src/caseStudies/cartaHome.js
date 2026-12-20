@@ -159,6 +159,7 @@ export default {
           alt: 'The role chips: Popular for Everyone, General partner, Deal team, IR / Fundraising, Valuations, Legal / Compliance and Fund finance',
           aspect: '16 / 5',
           inset: true,
+          light: true,
           caption: 'The role chips, with Fund finance picked',
         },
       ],

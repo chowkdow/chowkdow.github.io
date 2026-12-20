@@ -268,6 +268,10 @@
   line-height: 1.3;
 }
 
+:root[data-theme='dark'] .case__badge {
+  color: var(--bg);
+}
+
 .case__badge--problem-statement {
   background: #2460b7;
 }
@@ -414,6 +418,12 @@
 
 :root[data-theme='dark'] .case__visual {
   background: #161a29;
+}
+
+/* (`light`: a see-through picture with dark words on it keeps the light
+   grey, so the words still show) */
+:root[data-theme='dark'] .case__visual--light {
+  background: #f6f6f6;
 }
 
 .case__visual img,
@@ -693,6 +703,10 @@
   padding: clamp(1.25rem, 5vw, 4rem);
 }
 
+:root[data-theme='dark'] .case__cards-panel {
+  background: #1d2234;
+}
+
 .case__cards-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
@@ -808,6 +822,25 @@
   background: #dedede;
 }
 
+/* (in dark mode: the switch and arrows in the dark greys, the picked one
+   light, so their words still show) */
+:root[data-theme='dark'] .case__cards-views button {
+  background: #262b3e;
+}
+
+:root[data-theme='dark'] .case__cards-views button[aria-pressed='true'] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+:root[data-theme='dark'] .case__cards-arrows button {
+  background: #262b3e;
+}
+
+:root[data-theme='dark'] .case__cards-arrows button:hover {
+  background: #31374d;
+}
+
 /* a word the study explains: dashed underline, and a small tip on hover */
 .case__term {
   position: relative;
@@ -838,6 +871,10 @@
   visibility: hidden;
   transform: translateY(-3px);
   transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+
+:root[data-theme='dark'] .case__term-tip {
+  background: #262b3e;
 }
 
 /* (a see-through bridge so the pointer can move onto the tip's link) */

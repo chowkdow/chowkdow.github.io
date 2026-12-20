@@ -114,6 +114,7 @@ export default {
           alt: 'WeChat mini program design conventions: light and focused, simple navigation with 2 to 4 tabs, reduce input, and design for infrequent users',
           aspect: padded(2400, 572),
           inset: true,
+          light: true,
           caption: 'WeChat’s conventions for mini programs',
         },
         {
@@ -203,6 +204,7 @@ export default {
           alt: 'The blue and red iterations, then the final purple brand: primary and secondary colours, neutrals, a type scale and the calendar logo with the Presto wordmark',
           aspect: padded(1024, 958),
           inset: true,
+          light: true,
           caption: 'From the blue and red iterations to the final brand',
         },
         {
