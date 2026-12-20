@@ -451,7 +451,9 @@ export default function CaseStudy() {
     e.preventDefault()
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
-    history.replaceState(null, '', `#${id}`)
+    // (keeping the router's state, so the back arrow still knows you came
+    // from the home page and steps back to it)
+    history.replaceState(window.history.state, '', `#${id}`)
   }
 
   return (

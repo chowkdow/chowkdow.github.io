@@ -4,22 +4,14 @@ import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-
 import { RESUME_URL } from '../contact.js'
 import './Header.css'
 
-// the mark beside a header link, revealed on hover: an arrow out, up and to
-// the right (the cards' one for a link to another site), sliding in
-const ArrowIcon = () => (
-  <svg className="header__button-icon" viewBox="0 0 16 16" aria-hidden="true">
-    <path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-)
-
 // the outward-facing link in the header: the resume. (LinkedIn and email
 // are in the About section's words, and the footer)
 export function HeaderLinks() {
   return (
     <>
+      {/* just the word, turning blue on hover like the other links */}
       <a href={RESUME_URL} className="header__link header__button" target="_blank" rel="noopener noreferrer">
         Resume
-        <ArrowIcon />
       </a>
     </>
   )

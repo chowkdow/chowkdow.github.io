@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import './BlueCursor.css'
 
-// the mouse, as a small rounded triangle in a soft grey (the shape
+// the mouse, as a small rounded triangle in the text's black (the shape
 // snts.im uses, with a thin white edge so it shows on anything), its tip on
 // the pointer. Over anything marked
-// data-cursor-label="..." a little grey label with those words in it pops
+// data-cursor-label="..." a little black label with those words in it pops
 // out beside it - e.g. "Coming soon" over a project that isn't written up yet.
 // Only on devices with a real mouse; touch screens keep their own.
 export default function BlueCursor() {
@@ -54,7 +54,7 @@ export default function BlueCursor() {
       <svg className="blue-cursor__arrow" viewBox="0 0 18 18" width="18" height="18">
         <path
           d="M2.4 4.4 Q1.5 1.5 4.35 2.6 L13.3 5.9 Q16.3 7 13.15 7.8 Q8.85 8.85 7.3 13.9 Q6.35 16.9 5.4 13.9 Z"
-          fill="var(--cursor-grey)"
+          fill="var(--cursor-color)"
           stroke="#fff"
           strokeWidth="1.25"
           strokeLinejoin="round"

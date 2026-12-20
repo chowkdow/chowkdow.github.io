@@ -87,43 +87,10 @@
   color: var(--brand);
 }
 
-/* LinkedIn, Email and Resume: plain links like the rest. On hover a small
-   external-link arrow slides out beside each label */
+/* Resume: a plain link like the rest, turning blue on hover */
 .header__button {
   display: inline-flex;
   align-items: center;
-}
-
-.header__button-icon {
-  flex-shrink: 0;
-  width: 1em;
-  height: 1em;
-  max-width: 0;
-  margin-left: 0;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition:
-    max-width 0.3s ease,
-    margin-left 0.3s ease,
-    opacity 0.25s ease,
-    transform 0.3s ease;
-}
-
-.header__button:hover .header__button-icon,
-.header__button:focus-visible .header__button-icon {
-  max-width: 1em;
-  margin-left: 0.3em;
-  opacity: 1;
-  transform: none;
-}
-
-/* on these the word stays black on hover; only the arrow beside it shows, in blue */
-.header__button:hover {
-  color: var(--fg);
-}
-
-.header__button-icon {
-  color: var(--brand);
 }
 
 .header__button:focus-visible {
@@ -166,8 +133,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header__logo,
-  .header__button-icon {
+  .header__logo {
     transition: none;
   }
 }
