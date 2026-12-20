@@ -19,16 +19,28 @@ export default function BlueCursor() {
     document.documentElement.classList.add('has-blue-cursor')
 
     let shown = false
+    // where the pointer last was, so the label can be checked again when the
+    // page scrolls under a still mouse (no mousemove fires then)
+    let x = -1
+    let y = -1
+    const labelAt = (el) => {
+      const target = el instanceof Element ? el.closest('[data-cursor-label]') : null
+      setLabel(target ? target.getAttribute('data-cursor-label') : null)
+    }
     const move = (e) => {
       const el = ref.current
       if (!el) return
-      el.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`
+      x = e.clientX
+      y = e.clientY
+      el.style.transform = `translate(${x}px, ${y}px)`
       if (!shown) {
         shown = true
         el.style.opacity = '1'
       }
-      const target = e.target instanceof Element ? e.target.closest('[data-cursor-label]') : null
-      setLabel(target ? target.getAttribute('data-cursor-label') : null)
+      labelAt(e.target)
+    }
+    const scroll = () => {
+      if (shown && x >= 0) labelAt(document.elementFromPoint(x, y))
     }
     // hidden while the pointer's off the page
     const leave = () => {
@@ -36,9 +48,12 @@ export default function BlueCursor() {
       if (ref.current) ref.current.style.opacity = '0'
     }
     window.addEventListener('mousemove', move)
+    // (capture, so scrolling inside any box counts too)
+    window.addEventListener('scroll', scroll, { capture: true, passive: true })
     document.documentElement.addEventListener('mouseleave', leave)
     return () => {
       window.removeEventListener('mousemove', move)
+      window.removeEventListener('scroll', scroll, { capture: true })
       document.documentElement.removeEventListener('mouseleave', leave)
       document.documentElement.classList.remove('has-blue-cursor')
     }
