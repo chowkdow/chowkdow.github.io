@@ -1,12 +1,13 @@
 import { useLayoutEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
-import { RESUME_URL } from '../contact.js'
+import { RESUME_URL, SHOW_RESUME } from '../contact.js'
 import './Header.css'
 
 // the outward-facing link in the header: the resume. (LinkedIn and email
 // are in the About section's words, and the footer)
 export function HeaderLinks() {
+  if (!SHOW_RESUME) return null
   return (
     <>
       {/* just the word, turning blue on hover like the other links */}

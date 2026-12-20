@@ -1,4 +1,4 @@
-import { EMAIL, LINKEDIN_URL, RESUME_URL } from '../contact.js'
+import { EMAIL, LINKEDIN_URL, RESUME_URL, SHOW_RESUME } from '../contact.js'
 import { SectionLink } from './Header.jsx'
 import GrassFooter from './GrassFooter.jsx'
 import FooterSky from './FooterSky.jsx'
@@ -43,9 +43,11 @@ export default function SiteFooter() {
             <a href={`mailto:${EMAIL}`} className="site-footer__muted site-footer__link">
               Email
             </a>
-            <a href={RESUME_URL} className="site-footer__muted site-footer__link" target="_blank" rel="noopener noreferrer">
-              Resume
-            </a>
+            {SHOW_RESUME && (
+              <a href={RESUME_URL} className="site-footer__muted site-footer__link" target="_blank" rel="noopener noreferrer">
+                Resume
+              </a>
+            )}
           </div>
         </div>
       </div>
