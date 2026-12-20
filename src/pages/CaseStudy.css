@@ -154,8 +154,8 @@
 }
 
 /* a cover shown whole (the phone video), its own colour either side */
-.case__cover.case__cover--contain img,
-.case__cover.case__cover--contain video {
+.case__cover.case__cover--contain > img,
+.case__cover.case__cover--contain > video {
   object-fit: contain;
 }
 
@@ -165,8 +165,10 @@
   aspect-ratio: 16 / 9;
 }
 
-.case__cover img,
-.case__cover video {
+/* (only the cover's own picture: a scene's insides, like the apple, keep
+   their own sizes) */
+.case__cover > img,
+.case__cover > video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -671,6 +673,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1rem;
+}
+
+/* (`columns: 3`: three in a row, e.g. three tabs of one screen) */
+.case__pair--3 {
+  grid-template-columns: repeat(3, 1fr);
 }
 
 /* clips all playing at once on one grey panel (the home page's darker

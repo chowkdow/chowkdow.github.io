@@ -310,7 +310,7 @@ function Block({ block }) {
       )
     case 'pair':
       return (
-        <div className="case__pair">
+        <div className={`case__pair${block.columns === 3 ? ' case__pair--3' : ''}`}>
           {block.visuals.map((v, i) => (
             <Visual key={i} visual={{ aspect: '4 / 5', ...v }} />
           ))}
