@@ -536,6 +536,9 @@
   grid-area: 1 / 1;
   width: 100%;
   height: auto;
+  /* (each shown whole at its own shape, even when the two differ) */
+  object-fit: contain;
+  object-position: top;
   opacity: 0;
   transition: opacity 0.35s ease;
 }

@@ -1,5 +1,4 @@
 import PetalGradient from '../components/PetalGradient.jsx'
-import StatSketch from '../components/StatSketch.jsx'
 
 // the BDC initiative dashboard case study: the new dashboards first, then
 // where it started, the interviews, making sense of the notes and the design
@@ -7,14 +6,19 @@ import StatSketch from '../components/StatSketch.jsx'
 // made-up initiatives and names) and the old dashboard with its labels greyed out
 const D = '/case-studies/bdc/'
 
+// the grey box for a screen w by h: the screen shown whole with the same gap
+// on all four sides (6% of the box's width, as in the other case studies),
+// however wide or tall the screen is
+const padded = (w, h) => `${w} / ${Math.round(0.88 * h + 0.12 * w)}`
+
 export default {
   slug: 'bdc',
   // (also its title on the home page)
   title: 'Redesigning the BDC dashboard to 4x adoption',
   facts: [
     { label: 'Timeline', value: ['Nov – Dec 2024', 'May – Aug 2025'] },
-    { label: 'Role', value: ['UX Designer'] },
-    { label: 'Team', value: ['UX Specialist', 'Data Analyst', 'UX Designer (me)'] },
+    { label: 'Role', value: ['UX Designer Intern'] },
+    { label: 'Team', value: ['UX Specialist', 'Data Analyst', 'Project Coordination Assistant', 'UX Designer Intern'] },
     { label: 'Skills', value: ['User research', 'Data analysis', 'UI design'] },
   ],
   // the same dashboard screen and petals as its tile on the home page, the
@@ -50,32 +54,9 @@ export default {
         {
           type: 'stats',
           items: [
-            {
-              value: '4x',
-              label: 'user adoption',
-              // (each card one of the cover's hill greens, with a pencil shape
-              // for its number - StatSketch.jsx)
-              visual: {
-                Scene: StatSketch,
-                props: { kind: 'growth', background: '#2a5240' },
-              },
-            },
-            {
-              value: '12',
-              label: 'interviews',
-              visual: {
-                Scene: StatSketch,
-                props: { kind: 'people', background: '#3d6e55' },
-              },
-            },
-            {
-              value: '30',
-              label: 'stakeholders consulted',
-              visual: {
-                Scene: StatSketch,
-                props: { kind: 'converge', background: '#4a7d62' },
-              },
-            },
+            { value: '4x', label: 'More people using the dashboard' },
+            { value: '12', label: 'User interviews' },
+            { value: '30', label: 'Stakeholders consulted' },
           ],
         },
       ],
@@ -95,8 +76,8 @@ export default {
           type: 'visual',
           src: `${D}home.webp`,
           alt: 'The new BDC Initiatives dashboard: filters on the left, totals, the initiative table and two charts',
-          aspect: '1440 / 898',
-          border: true,
+          aspect: padded(2880, 1796),
+          inset: true,
           caption: 'The BDC Initiatives dashboard',
         },
         {
@@ -110,8 +91,8 @@ export default {
           type: 'visual',
           src: `${D}details.webp`,
           alt: 'An initiative’s page: current status, next steps, people, timeline and classification',
-          aspect: '1440 / 898',
-          border: true,
+          aspect: padded(2880, 1796),
+          inset: true,
           caption: 'An initiative’s page',
         },
         {
@@ -123,8 +104,8 @@ export default {
           type: 'visual',
           src: `${D}cac-intake.webp`,
           alt: 'The CAC Project Intake dashboard, with projects grouped by time period',
-          aspect: '1440 / 898',
-          border: true,
+          aspect: padded(2880, 1796),
+          inset: true,
           caption: 'The CAC Project Intake dashboard',
         },
       ],
@@ -144,7 +125,7 @@ export default {
           type: 'visual',
           src: `${D}before.webp`,
           alt: 'The old Power BI pipeline dashboard: a donut chart and five bar charts, with its labels greyed out',
-          aspect: '2400 / 1339',
+          aspect: padded(2400, 1339),
           inset: true,
           caption: 'Before: the old Power BI dashboard, with its labels greyed out',
         },
@@ -170,21 +151,16 @@ export default {
         },
         {
           type: 'point',
-          title: 'Time was tight and people were hard to reach.',
-          body: ['Our timeline was short, and we could only recruit through internal referrals.'],
-        },
-        {
-          type: 'point',
-          title: 'So we mixed one-on-one and group interviews.',
+          title: 'Time was tight, so we mixed one-on-one and group interviews.',
           body: [
-            'One-on-ones gave us depth, and group sessions got people talking to each other, which let us hear from 19 people in 12 sessions.',
+            'Our timeline was short and we could only recruit through internal referrals. One-on-ones gave us depth, and group sessions got people talking to each other, which let us hear from 19 people in 12 sessions.',
           ],
         },
         {
           type: 'visual',
           src: `${D}interview-plan.webp`,
           alt: 'The interview plan across November and December 2024',
-          aspect: '2048 / 1317',
+          aspect: padded(2048, 1317),
           inset: true,
           caption: 'The interview plan for November and December 2024',
         },
@@ -205,20 +181,15 @@ export default {
           type: 'visual',
           src: `${D}synthesis.webp`,
           alt: 'Cleaned interview notes, then a first round of grouping by research goal, then a second round into themes',
-          aspect: '2048 / 1477',
+          aspect: padded(2048, 1477),
           inset: true,
           caption: 'From cleaned notes to two rounds of grouping',
         },
         {
           type: 'point',
-          title: 'The themes overlapped and were missing how people actually worked.',
-          body: ['That made them hard to hand to anyone as a list of what to build.'],
-        },
-        {
-          type: 'point',
-          title: 'So I rewrote the findings as 40 user stories.',
+          title: 'We turned the themes into 40 user stories.',
           body: [
-            'Each one is something a person needed to do and the data they needed to do it. Along the way we found 22 data points missing from the pipeline.',
+            'Each story connects something a person needed to do with the data they needed to do it, and along the way we found 22 data points missing from the pipeline.',
           ],
         },
       ],
@@ -239,7 +210,7 @@ export default {
           type: 'visual',
           src: `${D}table-hover.webp`,
           alt: 'The initiative table with its first row highlighted and an arrow on the right',
-          aspect: '2216 / 756',
+          aspect: padded(2216, 756),
           inset: true,
           caption: 'Hovering a row shows the way in',
         },
@@ -252,7 +223,7 @@ export default {
           type: 'visual',
           src: `${D}timeline-columns.webp`,
           alt: 'Four narrow tables side by side, for 0–2 months, 2–6 months, 6–12 months and other opportunities',
-          aspect: '2400 / 511',
+          aspect: padded(4126, 878),
           inset: true,
           caption: 'First try: a column for each time period',
         },
@@ -265,7 +236,7 @@ export default {
           type: 'visual',
           src: `${D}timeline-tabs.webp`,
           alt: 'One table with a switch above it for 0–2 months, 2–6 months, 6–12 months and other opportunities',
-          aspect: '2216 / 866',
+          aspect: padded(2216, 866),
           inset: true,
           caption: 'One table with a time period switch',
         },
@@ -276,7 +247,7 @@ export default {
         },
         {
           type: 'compare',
-          aspect: '1440 / 959',
+          aspect: '2880 / 1918',
           items: [
             {
               label: 'Before',
@@ -291,6 +262,21 @@ export default {
               caption: 'After: filters in a sidebar and search in the header',
             },
           ],
+        },
+        {
+          type: 'point',
+          title: 'When the filters match nothing, the page says so.',
+          body: [
+            'Instead of a blank table and empty charts, each one says that no initiatives match, and the table offers a button to clear the filters. The CAC dashboard works the same way.',
+          ],
+        },
+        {
+          type: 'visual',
+          src: `${D}empty-bdc.webp`,
+          alt: 'The BDC Initiatives dashboard with no matches: totals at zero, and the table and both charts saying no data was found, with a Clear filters button',
+          aspect: padded(2880, 1796),
+          inset: true,
+          caption: 'No matches on the BDC Initiatives dashboard',
         },
       ],
     },
@@ -308,16 +294,16 @@ export default {
         },
         {
           type: 'point',
-          title: 'Constraints are design opportunities.',
+          title: 'Handoff is part of the design.',
           body: [
-            'With little time and hard-to-reach people, mixing group sessions with one-on-ones let us hear from more people than one-on-ones alone ever could.',
+            'Writing the findings as user stories meant anyone could pick them up and build from them, without needing me in the room to explain.',
           ],
         },
         {
           type: 'point',
-          title: 'Handoff is part of the design.',
+          title: 'Thank you!',
           body: [
-            'Writing the findings as user stories meant anyone could pick them up and build from them, without needing me in the room to explain.',
+            'A big thank you to Hadis, Rafsaan and Dave, the team I worked with on this, for all their support and guidance from the first interviews through to launch.',
           ],
         },
       ],
