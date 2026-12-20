@@ -81,6 +81,14 @@ export default {
           caption: 'The BDC Initiatives dashboard',
         },
         {
+          type: 'visual',
+          src: `${D}empty-bdc.webp`,
+          alt: 'The BDC Initiatives dashboard with no matches: totals at zero, and the table and both charts saying no data was found, with a Clear filters button',
+          aspect: padded(2880, 1796),
+          inset: true,
+          caption: 'When the filters match nothing, with a button to clear them',
+        },
+        {
           type: 'point',
           title: 'Every initiative opens into its own page.',
           body: [
@@ -262,21 +270,6 @@ export default {
               caption: 'After: filters in a sidebar and search in the header',
             },
           ],
-        },
-        {
-          type: 'point',
-          title: 'When the filters match nothing, the page says so.',
-          body: [
-            'Instead of a blank table and empty charts, each one says that no initiatives match, and the table offers a button to clear the filters. The CAC dashboard works the same way.',
-          ],
-        },
-        {
-          type: 'visual',
-          src: `${D}empty-bdc.webp`,
-          alt: 'The BDC Initiatives dashboard with no matches: totals at zero, and the table and both charts saying no data was found, with a Clear filters button',
-          aspect: padded(2880, 1796),
-          inset: true,
-          caption: 'No matches on the BDC Initiatives dashboard',
         },
       ],
     },
